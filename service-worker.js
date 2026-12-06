@@ -1,4 +1,4 @@
-const CACHE = "borbook-v9";
+const CACHE = "borbook-v10";
 const FICHIERS = ["./", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 // Enlève l'étiquette "redirigé" : sinon Chrome refuse d'ouvrir la page (ERR_FAILED)
@@ -10,7 +10,7 @@ async function propre(r) {
 self.addEventListener("install", (e) => {
   e.waitUntil(
     caches.open(CACHE).then((c) =>
-      Promise.all(FICHIERS.map((u) => fetch(u).then(propre).then((r) => r.ok && c.put(u, r)).catch(() => {})))
+      Promise.all(FICHIERS.map((u) => fetch(u, { cache: "no-cache" }).then(propre).then((r) => r.ok && c.put(u, r)).catch(() => {})))
     )
   );
   self.skipWaiting();
@@ -21,13 +21,13 @@ self.addEventListener("activate", (e) => {
   self.clients.claim();
 });
 
-// Réseau d'abord (dernière version), cache si pas de connexion
+// Toujours la dernière version si internet marche, sinon la copie gardée
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const nav = req.mode === "navigate";
   e.respondWith(
-    fetch(nav ? req.url : req)
+    fetch(nav ? req.url : req, { cache: "no-cache" })
       .then(propre)
       .then((r) => {
         if (r.ok) { const copie = r.clone(); caches.open(CACHE).then((c) => c.put(nav ? "./" : req, copie)); }

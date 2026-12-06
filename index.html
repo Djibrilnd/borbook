@@ -120,7 +120,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:14px 
 <div class="back" id="back"><div class="sheet" id="sheet"></div></div>
 <div id="lock"></div>
 <div id="toast"></div>
-<input type="file" id="file" accept=".json,application/json" hidden>
+<input type="file" id="file" hidden>
 
 <script>
 const KEY="borbook",SK="borbook-boutique";
@@ -129,17 +129,18 @@ let S=[];try{S=JSON.parse(localStorage.getItem("borbook-stock"))||[]}catch(e){}
 const saveS=()=>{try{localStorage.setItem("borbook-stock",JSON.stringify(S))}catch(e){toast("Sauvegarde impossible")}};
 /* ---- Abonnement : à régler ici ---- */
 const SECRET="53c00adeda4d174e",TRIAL=14,CONTACT="";/* CONTACT = votre numéro WhatsApp, ex : "221771234567" */
-const EPOCH=new Date(2026,0,1).getTime();
+const DUR={1:31,2:92,3:183,4:366};
 function hh(t){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0,c;i<t.length;i++){c=t.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
 h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)}
-const chk=(d,n)=>String(hh(SECRET+d+"-"+n)%100000).padStart(5,"0");
-function parseCode(c){const x=String(c).replace(/\D/g,"");if(x.length!=12)return null;const d=x.slice(0,4),n=x.slice(4,7);return x.slice(7)==chk(d,n)?EPOCH+(+d)*864e5:null}
-function lic(){const f=parseCode(localStorage.getItem("borbook-lic")||"");if(f&&Date.now()<f+864e5)return{ok:1,fin:f+864e5,essai:0};
+function myId(){let i=localStorage.getItem("borbook-id");if(!i){i=String(10000+Math.floor(Math.random()*90000));try{localStorage.setItem("borbook-id",i)}catch(e){}}return i}
+const chk=(id,d,r)=>String(hh(SECRET+id+"-"+d+r)%10000).padStart(4,"0");
+function parseCode(c){const x=String(c).replace(/\D/g,"");if(x.length!=6||!DUR[x[0]])return null;return x.slice(2)==chk(myId(),x[0],x[1])?DUR[x[0]]:null}
+function lic(){const f=+localStorage.getItem("borbook-fin")||0;if(Date.now()<f)return{ok:1,fin:f,essai:0};
   let t0=+localStorage.getItem("borbook-t0");if(!t0){t0=Date.now();try{localStorage.setItem("borbook-t0",t0)}catch(e){}}
   const fin=t0+TRIAL*864e5;return{ok:Date.now()<fin,fin,essai:1}}
 function showLock(h){$("#lock").innerHTML=h;$("#lock").classList.add("open")}
 function hideLock(){$("#lock").classList.remove("open");$("#lock").innerHTML=""}
-function askCode(msg,act){showLock(`<h2>${act?"Code PIN oublié":"Activation"}</h2><p>${msg}</p><input class="in" inputmode="numeric" placeholder="Code d'activation" autocomplete="off" enterkeyhint="done"><button class="btn" data-a="${act||"useCode"}">${act?"Réinitialiser":"Activer"}</button>${CONTACT&&!act?`<a class="lnk" href="https://wa.me/${CONTACT}?text=${encodeURIComponent("Bonjour, je voudrais un code BorBook")}" target="_blank">Demander un code sur WhatsApp</a>`:""}${act?'<button class="lnk" data-a="backPin">Retour</button>':""}`)}
+function askCode(msg,act){showLock(`<h2>${act?"Code PIN oublié":"Activation"}</h2><p>${msg}</p>${act?"":`<p>Votre numéro :<br><b style="font-size:30px;letter-spacing:.12em">${myId()}</b></p>`}<input class="in" inputmode="numeric" maxlength="7" placeholder="Code (6 chiffres)" autocomplete="off" enterkeyhint="done"><button class="btn" data-a="${act||"useCode"}">${act?"Réinitialiser":"Activer"}</button>${CONTACT&&!act?`<a class="lnk" href="https://wa.me/${CONTACT}?text=${encodeURIComponent("Bonjour, je voudrais un code BorBook. Mon numéro : "+myId())}" target="_blank">Demander un code sur WhatsApp</a>`:""}${act?'<button class="lnk" data-a="backPin">Retour</button>':""}`)}
 let pin="",first="",pinMode=null;
 function pinShow(){const T={unlock:["Code PIN","Entrez votre code"],new1:["Nouveau code PIN","Choisissez 4 chiffres"],new2:["Confirmez","Entrez-le encore une fois"]}[pinMode];
   showLock(`<h2>${T[0]}</h2><p>${T[1]}</p><div class="dots">${[0,1,2,3].map(i=>`<i class="${i<pin.length?"f":""}"></i>`).join("")}</div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-a="key" data-v="${n}">${n}</button>`).join("")}<button style="visibility:hidden"></button><button data-a="key" data-v="0">0</button><button data-a="keyd">⌫</button></div>${pinMode=="unlock"?'<button class="lnk" data-a="forgot">Code oublié ?</button>':'<button class="lnk" data-a="cancelPin">Annuler</button>'}`)}
@@ -150,7 +151,7 @@ function pinDone(){const g=pin;pin="";
   else if(g==first){try{localStorage.setItem("borbook-pin",ph(g))}catch(e){}pinMode=null;hideLock();toast("Code PIN activé ✔")}
   else{pinMode="new1";toast("Les codes sont différents");pinShow()}}
 function start(){const l=lic();
-  if(!l.ok){askCode(localStorage.getItem("borbook-lic")?"Votre abonnement est terminé. Entrez un nouveau code d'activation.":"Votre essai gratuit de "+TRIAL+" jours est terminé. Entrez le code d'activation reçu pour continuer.");return}
+  if(!l.ok){askCode(localStorage.getItem("borbook-fin")?"Votre abonnement est terminé. Entrez un nouveau code d'activation.":"Votre essai gratuit de "+TRIAL+" jours est terminé. Entrez le code d'activation reçu pour continuer.");return}
   if(localStorage.getItem("borbook-pin")){pin="";pinMode="unlock";pinShow()}
   const j=Math.ceil((l.fin-Date.now())/864e5);if(j<=3)setTimeout(()=>toast("Votre accès se termine dans "+j+" jour"+(j>1?"s":"")),800)}
 let hid=0;document.addEventListener("visibilitychange",()=>{if(document.hidden){hid=Date.now();return}
@@ -246,11 +247,15 @@ function openProduct(id){const p=S.find(x=>x.id==id);cur={pid:p?p.id:""};
 function openSettings(){const l=lic(),hasPin=!!localStorage.getItem("borbook-pin");
   const info=l.essai?`Essai gratuit : encore ${Math.max(0,Math.ceil((l.fin-Date.now())/864e5))} jour(s)`:`Abonnement actif jusqu'au ${new Date(l.fin-1).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}`;
   sheet(`<h2>Réglages</h2><label>Nom de la boutique</label><input class="in" id="sn" value="${esc(shop)}" maxlength="30"><button class="btn" data-a="shopname">Enregistrer</button>
-  <h3>Abonnement</h3><p class="hint" style="text-align:left;margin:0 0 8px"><b>${info}</b></p><input class="in" inputmode="numeric" placeholder="Nouveau code d'activation"><button class="btn alt" data-a="useCode" style="margin-top:8px">Ajouter le code</button>
+  <h3>Abonnement</h3><p class="hint" style="text-align:left;margin:0 0 8px"><b>${info}</b><br>Votre numéro : <b>${myId()}</b></p><input class="in" inputmode="numeric" maxlength="7" placeholder="Code (6 chiffres)"><button class="btn alt" data-a="useCode" style="margin-top:8px">Ajouter le code</button>
   <h3>Sécurité</h3><button class="btn alt" data-a="setPin" style="margin-top:0">${hasPin?"Changer le code PIN":"Activer un code PIN"}</button>${hasPin?`<button class="btn alt" data-a="delPin">Supprimer le code PIN</button>`:""}
-  <h3>Sauvegarde</h3><div class="btns"><button class="btn alt" data-a="export" style="margin-top:0">Exporter</button><button class="btn alt" data-a="import" style="margin-top:0">Importer</button></div>
-  <p class="hint">Vos données restent sur ce téléphone. Faites une sauvegarde de temps en temps et envoyez-la-vous sur WhatsApp.</p>`)}
+  <h3>Sauvegarde</h3><div class="btns"><button class="btn alt" data-a="export" style="margin-top:0">Sauvegarder</button><button class="btn alt" data-a="import" style="margin-top:0">Retrouver</button></div>
+  <button class="btn alt" data-a="csv">Tableau lisible (Excel)</button>
+  <p class="hint"><b>Sauvegarder</b> : envoie un fichier de secours sur WhatsApp ou dans vos fichiers. <b>Retrouver</b> : choisissez ce fichier pour récupérer tous vos clients (cherchez-le dans « Récents », « Téléchargements » ou WhatsApp).</p>`)}
 
+async function shareFile(txt,name){const type=name.endsWith(".csv")?"text/csv":"text/plain",f=new File([txt],name,{type});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"BorBook"});toast("Envoyé ✔");return}catch(e){if(e.name=="AbortError")return}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click();toast("Fichier enregistré : "+name)}
 /* ---------- Actions ---------- */
 const A={
   tab:v=>{tab=v;view=null;render();scrollTo(0,0)},
@@ -266,16 +271,20 @@ const A={
     saveS();render();close();toast("Enregistré ✔")},
   delp:(v,t)=>{if(t.dataset.s!="1"){t.dataset.s="1";t.textContent="Sûr ?";setTimeout(()=>{t.dataset.s="";t.textContent="Supprimer ce produit"},3000);return}
     S=S.filter(x=>x.id!=v);saveS();render();close();toast("Supprimé")},
-  useCode:(v,t)=>{const x=t.parentNode.querySelector("input").value.replace(/\D/g,""),f=parseCode(x);
-    if(!f||Date.now()>=f+864e5)return toast("Code non valide ou expiré");
-    try{localStorage.setItem("borbook-lic",x)}catch(e){}hideLock();close();toast("Activé ✔")},
+  useCode:(v,t)=>{const x=t.previousElementSibling.value.replace(/\D/g,""),dj=parseCode(x);
+    if(dj==null)return toast("Code non valide");
+    let used=[];try{used=JSON.parse(localStorage.getItem("borbook-used")||"[]")}catch(e){}
+    if(used.includes(x))return toast("Code déjà utilisé");
+    const base=Math.max(Date.now(),+localStorage.getItem("borbook-fin")||0);
+    try{localStorage.setItem("borbook-fin",base+dj*864e5);localStorage.setItem("borbook-used",JSON.stringify([...used,x]))}catch(e){}
+    hideLock();close();toast("Activé ✔")},
   setPin:()=>{close();pin="";pinMode="new1";pinShow()},
   delPin:()=>{localStorage.removeItem("borbook-pin");close();toast("Code PIN supprimé")},
   key:v=>{if(pin.length>=4)return;pin+=v;pin.length<4?pinShow():pinDone()},
   keyd:()=>{pin=pin.slice(0,-1);pinShow()},
   cancelPin:()=>{pin="";pinMode=null;hideLock()},
   forgot:()=>askCode("Entrez le code d'activation que vous avez reçu pour supprimer le code PIN.","resetPin"),
-  resetPin:(v,t)=>{const f=parseCode(t.parentNode.querySelector("input").value);if(!f)return toast("Code non valide");
+  resetPin:(v,t)=>{if(parseCode(t.previousElementSibling.value)==null)return toast("Code non valide");
     localStorage.removeItem("borbook-pin");pinMode=null;hideLock();toast("Code PIN supprimé")},
   backPin:()=>{pin="";pinMode="unlock";pinShow()},
   savec:()=>{const nom=$("#n").value.trim();if(!nom)return toast("Entrez le nom du client");
@@ -298,7 +307,10 @@ const A={
     const m=`Bonjour ${c.nom}, ici ${shop}. Petit rappel : il vous reste ${fmt(c.solde)} FCFA à régler. Merci et bonne journée !`;
     window.open("https://wa.me/"+n+"?text="+encodeURIComponent(m),"_blank")},
   shopname:()=>{shop=$("#sn").value.trim()||"Ma boutique";try{localStorage.setItem(SK,shop)}catch(e){}render();close();toast("Enregistré ✔")},
-  export:()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({v:2,e:E,s:S})],{type:"application/json"}));a.download="borbook-"+new Date().toISOString().slice(0,10)+".json";a.click();toast("Sauvegarde téléchargée")},
+  export:()=>shareFile(JSON.stringify({v:2,e:E,s:S}),"borbook-sauvegarde-"+new Date().toISOString().slice(0,10)+".json"),
+  csv:()=>{const rows=[["Date","Heure","Client","Type","Montant (FCFA)","Précision","Payé en"]];
+    E.filter(isC).sort((a,b)=>a.date-b.date).forEach(e=>{const d=new Date(e.date);rows.push([d.toLocaleDateString("fr-FR"),d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}),e.nom,e.type=="credit"?"Crédit":"Paiement",e.montant,e.detail||"",e.mode||""])});
+    shareFile("\ufeff"+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(";")).join("\n"),"borbook-tableau-"+new Date().toISOString().slice(0,10)+".csv")},
   import:()=>$("#file").click()
 };
 /* Enregistrer marche tout de suite, même avec le clavier ouvert */
@@ -310,10 +322,12 @@ $("#file").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileR
   r.onload=()=>{try{const d=JSON.parse(r.result),ee=Array.isArray(d)?d:d.e,ss=Array.isArray(d)?[]:(d.s||[]);if(!Array.isArray(ee)||!Array.isArray(ss))throw 0;
     const ids=new Set(E.map(x=>x.id)),sid=new Set(S.map(x=>x.id));let n=0;
     ee.forEach(x=>{if(x&&x.id&&x.type&&!ids.has(x.id)){E.push(x);n++}});ss.forEach(x=>{if(x&&x.id&&x.nom&&!sid.has(x.id)){S.push(x);n++}});
-    save();saveS();render();close();toast(n+" ligne(s) ajoutée(s)")}catch(_){toast("Fichier non valide")}};
+    save();saveS();render();close();toast(n+" ligne(s) ajoutée(s)")}catch(_){toast("Ce n'est pas une sauvegarde BorBook")}};
   r.readAsText(f);e.target.value=""};
 render();start();
-if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}));
+if("serviceWorker"in navigator){const had=!!navigator.serviceWorker.controller;let rl=0;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||rl)return;rl=1;const go=()=>$("#back").classList.contains("open")?setTimeout(go,3000):location.reload();go()});
+  addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update()})}).catch(()=>{}));}
 </script>
 </body>
 </html>
