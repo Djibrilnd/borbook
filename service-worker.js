@@ -1,4 +1,4 @@
-const CACHE = "borbook-v8";
+const CACHE = "borbook-v9";
 const FICHIERS = ["./", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 // Enlève l'étiquette "redirigé" : sinon Chrome refuse d'ouvrir la page (ERR_FAILED)

@@ -45,6 +45,21 @@ header h1{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1.1;m
 body.fb{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 .in{width:100%;height:52px;border:1.5px solid var(--line);border-radius:14px;padding:0 16px;font:inherit;background:#fff;color:var(--ink);outline:0}
 .in:focus{border-color:var(--g)}
+.row[data-a]{cursor:pointer}
+.chips2{display:flex;gap:8px;margin-bottom:12px}
+.fc{height:38px;padding:0 16px;border-radius:19px;background:#fff;border:1.5px solid var(--line);font-weight:700;font-size:14px;color:var(--mut)}.fc.on{background:var(--g);border-color:var(--g);color:#fff}
+.wab{flex:none;width:44px;height:44px;border-radius:50%;background:#1fa855;color:#fff;display:grid;place-items:center}.wab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.qty{display:flex;align-items:center;gap:6px}.qty button{width:40px;height:40px;border-radius:50%;background:#f4efe2;font-size:22px;font-weight:700;color:var(--g)}.qty b{min-width:30px;text-align:center;font-size:20px}
+.low{color:var(--red)!important;font-weight:700}
+.stat.st .ic{background:#dff2e7;color:var(--g)}.stat.st b{color:var(--g)}
+#lock{position:fixed;inset:0;z-index:50;background:linear-gradient(160deg,var(--g),var(--g2));color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;overflow:auto}
+#lock.open{display:flex}
+#lock h2{font-size:26px;margin-bottom:6px}#lock p{opacity:.88;margin-bottom:18px;max-width:320px}
+#lock .in{max-width:320px;text-align:center;font-size:20px;letter-spacing:.06em;height:56px}
+#lock .btn{max-width:320px;background:var(--gold);color:var(--g2)}
+.dots{display:flex;gap:14px;margin-bottom:24px}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid #fff}.dots i.f{background:#fff}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px}.pad button{height:76px;border-radius:50%;background:#ffffff22;font-size:28px;font-weight:700;color:#fff}
+.lnk{margin-top:20px;color:#fff;opacity:.9;text-decoration:underline;font-size:15px}
 .sr{display:flex;gap:10px;margin-bottom:12px}.sr .in{flex:1;min-width:0}.plus{flex:none;width:52px;height:52px;border-radius:16px;background:var(--gold);color:var(--g2);display:grid;place-items:center;box-shadow:0 3px 0 #d09a22}.plus svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .addbtn{width:100%;height:56px;border-radius:16px;background:var(--gold);color:var(--g2);font-weight:800;font-size:17px;margin-bottom:14px;box-shadow:0 3px 0 #d09a22}
 .row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:10px}
@@ -59,7 +74,7 @@ body.fb{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 .empty{text-align:center;color:var(--mut);padding:30px 20px}.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
 h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:20px 2px 10px}
 nav{position:fixed;left:0;right:0;bottom:0;padding:0 14px calc(12px + env(safe-area-inset-bottom));z-index:5;pointer-events:none}
-nav div{pointer-events:auto;max-width:440px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#fff;border:1px solid var(--line);border-radius:28px;padding:6px;box-shadow:0 8px 24px #0d5c3a26}
+nav div{pointer-events:auto;max-width:440px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:#fff;border:1px solid var(--line);border-radius:28px;padding:6px;box-shadow:0 8px 24px #0d5c3a26}
 nav .t{height:58px;border-radius:22px;color:var(--mut);font-weight:700;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:.2s}
 nav .t svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav .t.on{background:var(--g);color:#fff}
@@ -80,7 +95,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:14px 
 .btn.wa{background:#1fa855;height:50px;font-size:15px;margin-top:10px}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btns .btn{margin-top:0;height:50px;font-size:15px}
 .hint{font-size:13px;color:var(--mut);margin-top:12px;text-align:center}
-#toast{position:fixed;left:50%;bottom:calc(160px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:24px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:90%;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(160px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:24px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:90%;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
@@ -97,18 +112,50 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:14px 
   <button class="t" data-a="tab" data-v="clients"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.600 3.200-5.500 6.500-5.500s5.900 1.900 6.500 5.500M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.800c2 .7 3.200 2.300 3.500 5.200"/></svg>Clients</button>
   <button class="t" data-a="tab" data-v="credits"><svg viewBox="0 0 24 24"><path d="M5 19L19 5M9 5h10v10"/></svg>Crédits</button>
   <button class="t" data-a="tab" data-v="paiements"><svg viewBox="0 0 24 24"><path d="M5 5L19 19M15 19H5V9"/></svg>Paiements</button>
+  <button class="t" data-a="tab" data-v="stock"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10"/></svg>Stock</button>
 </div></nav>
 
 <div id="fb"></div>
 <div id="bar"></div>
 <div class="back" id="back"><div class="sheet" id="sheet"></div></div>
+<div id="lock"></div>
 <div id="toast"></div>
 <input type="file" id="file" accept=".json,application/json" hidden>
 
 <script>
 const KEY="borbook",SK="borbook-boutique";
 let E=[];try{E=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
-let shop=localStorage.getItem(SK)||"Ma boutique",tab="clients",view=null,q="",cur={};
+let S=[];try{S=JSON.parse(localStorage.getItem("borbook-stock"))||[]}catch(e){}
+const saveS=()=>{try{localStorage.setItem("borbook-stock",JSON.stringify(S))}catch(e){toast("Sauvegarde impossible")}};
+/* ---- Abonnement : à régler ici ---- */
+const SECRET="53c00adeda4d174e",TRIAL=14,CONTACT="";/* CONTACT = votre numéro WhatsApp, ex : "221771234567" */
+const EPOCH=new Date(2026,0,1).getTime();
+function hh(t){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0,c;i<t.length;i++){c=t.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
+h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)}
+const chk=(d,n)=>String(hh(SECRET+d+"-"+n)%100000).padStart(5,"0");
+function parseCode(c){const x=String(c).replace(/\D/g,"");if(x.length!=12)return null;const d=x.slice(0,4),n=x.slice(4,7);return x.slice(7)==chk(d,n)?EPOCH+(+d)*864e5:null}
+function lic(){const f=parseCode(localStorage.getItem("borbook-lic")||"");if(f&&Date.now()<f+864e5)return{ok:1,fin:f+864e5,essai:0};
+  let t0=+localStorage.getItem("borbook-t0");if(!t0){t0=Date.now();try{localStorage.setItem("borbook-t0",t0)}catch(e){}}
+  const fin=t0+TRIAL*864e5;return{ok:Date.now()<fin,fin,essai:1}}
+function showLock(h){$("#lock").innerHTML=h;$("#lock").classList.add("open")}
+function hideLock(){$("#lock").classList.remove("open");$("#lock").innerHTML=""}
+function askCode(msg,act){showLock(`<h2>${act?"Code PIN oublié":"Activation"}</h2><p>${msg}</p><input class="in" inputmode="numeric" placeholder="Code d'activation" autocomplete="off" enterkeyhint="done"><button class="btn" data-a="${act||"useCode"}">${act?"Réinitialiser":"Activer"}</button>${CONTACT&&!act?`<a class="lnk" href="https://wa.me/${CONTACT}?text=${encodeURIComponent("Bonjour, je voudrais un code BorBook")}" target="_blank">Demander un code sur WhatsApp</a>`:""}${act?'<button class="lnk" data-a="backPin">Retour</button>':""}`)}
+let pin="",first="",pinMode=null;
+function pinShow(){const T={unlock:["Code PIN","Entrez votre code"],new1:["Nouveau code PIN","Choisissez 4 chiffres"],new2:["Confirmez","Entrez-le encore une fois"]}[pinMode];
+  showLock(`<h2>${T[0]}</h2><p>${T[1]}</p><div class="dots">${[0,1,2,3].map(i=>`<i class="${i<pin.length?"f":""}"></i>`).join("")}</div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-a="key" data-v="${n}">${n}</button>`).join("")}<button style="visibility:hidden"></button><button data-a="key" data-v="0">0</button><button data-a="keyd">⌫</button></div>${pinMode=="unlock"?'<button class="lnk" data-a="forgot">Code oublié ?</button>':'<button class="lnk" data-a="cancelPin">Annuler</button>'}`)}
+const ph=p=>String(hh("pin"+SECRET+p));
+function pinDone(){const g=pin;pin="";
+  if(pinMode=="unlock"){if(ph(g)==localStorage.getItem("borbook-pin")){pinMode=null;hideLock()}else{toast("Code incorrect");pinShow()}}
+  else if(pinMode=="new1"){first=g;pinMode="new2";pinShow()}
+  else if(g==first){try{localStorage.setItem("borbook-pin",ph(g))}catch(e){}pinMode=null;hideLock();toast("Code PIN activé ✔")}
+  else{pinMode="new1";toast("Les codes sont différents");pinShow()}}
+function start(){const l=lic();
+  if(!l.ok){askCode(localStorage.getItem("borbook-lic")?"Votre abonnement est terminé. Entrez un nouveau code d'activation.":"Votre essai gratuit de "+TRIAL+" jours est terminé. Entrez le code d'activation reçu pour continuer.");return}
+  if(localStorage.getItem("borbook-pin")){pin="";pinMode="unlock";pinShow()}
+  const j=Math.ceil((l.fin-Date.now())/864e5);if(j<=3)setTimeout(()=>toast("Votre accès se termine dans "+j+" jour"+(j>1?"s":"")),800)}
+let hid=0;document.addEventListener("visibilitychange",()=>{if(document.hidden){hid=Date.now();return}
+  if(hid&&Date.now()-hid>30000&&localStorage.getItem("borbook-pin")&&!$("#lock").classList.contains("open")&&lic().ok){pin="";pinMode="unlock";pinShow()}});
+let flt="all",shop=localStorage.getItem(SK)||"Ma boutique",tab="clients",view=null,q="",cur={};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g,"\u00a0");
@@ -126,7 +173,7 @@ const client=n=>clients().find(c=>same(c.nom,String(n)));
 function render(){
   $("#shop").textContent=shop;
   $("#tot").textContent=fmt(clients().filter(c=>c.solde>0).reduce((s,c)=>s+c.solde,0))+" FCFA";
-  $("#app").innerHTML=view?vClient():tab=="clients"?vClients():vList(tab);
+  $("#app").innerHTML=view?vClient():tab=="clients"?vClients():tab=="stock"?vStock():vList(tab);
   const c=view?client(view):null;
   $("#hd").style.display=view?"none":"flex";
   document.querySelector("nav").style.display=view?"none":"";
@@ -134,19 +181,21 @@ function render(){
   $("#bar").innerHTML=c?`<div><button class="ab" style="background:var(--red)" data-a="form" data-v="credit" data-n="${esc(c.nom)}" data-b="1">+ Crédit</button><button class="ab" style="background:var(--g)" data-a="form" data-v="remboursement" data-n="${esc(c.nom)}" data-b="1">Encaisser</button><button class="ab" style="background:#1fa855" data-a="wa" data-v="${esc(c.nom)}">WhatsApp</button></div>`:"";
   const fb=!view&&tab!="clients";
   $("#fb").style.display=fb?"block":"none";
-  $("#fb").innerHTML=fb?`<button data-a="form" data-v="${tab=="credits"?"credit":"remboursement"}">+ ${tab=="credits"?"Nouveau crédit":"Paiement reçu"}</button>`:"";
+  $("#fb").innerHTML=fb?(tab=="stock"?`<button data-a="newp">+ Nouveau produit</button>`:`<button data-a="form" data-v="${tab=="credits"?"credit":"remboursement"}">+ ${tab=="credits"?"Nouveau crédit":"Paiement reçu"}</button>`):"";
   document.body.classList.toggle("fb",fb);
   document.querySelectorAll("nav .t").forEach(b=>b.classList.toggle("on",!view&&b.dataset.v==tab));
   if(!view&&tab=="clients"){fillList();$("#q").oninput=e=>{q=e.target.value;fillList()}}
 }
 function vClients(){
-  return `<div class="sr"><input class="in" id="q" placeholder="Chercher un client" value="${esc(q)}"><button class="plus" data-a="newc" aria-label="Nouveau client"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3.500 20c.6-3.600 3.200-5.500 6.500-5.500M18 9v6M15 12h6"/></svg></button></div><div id="list"></div>`;
+  const n=clients().filter(c=>c.solde>0).length;
+  return `<div class="sr"><input class="in" id="q" placeholder="Chercher un client" value="${esc(q)}"><button class="plus" data-a="newc" aria-label="Nouveau client"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3.500 20c.6-3.600 3.200-5.500 6.500-5.500M18 9v6M15 12h6"/></svg></button></div>
+  <div class="chips2"><button class="fc ${flt=="all"?"on":""}" data-a="flt" data-v="all">Tous</button><button class="fc ${flt=="due"?"on":""}" data-a="flt" data-v="due">À relancer (${n})</button></div><div id="list"></div>`;
 }
 function fillList(){
   const all=clients().sort((a,b)=>(b.solde>0)-(a.solde>0)||b.solde-a.solde||b.last-a.last);
-  const l=all.filter(c=>c.nom.toLowerCase().includes(q.trim().toLowerCase()));
-  $("#list").innerHTML=l.length?l.map(c=>`<button class="row" data-a="client" data-v="${esc(c.nom)}"><span class="av" style="background:${hue(c.nom)}">${esc(c.nom[0].toUpperCase())}</span><span class="mid"><b>${esc(c.nom)}</b><span>${c.nc?`${c.nc} crédit${c.nc>1?"s":""} · dernier : ${dt(c.last)}`:"Aucun crédit · ajouté "+dt(c.last)}</span></span>${c.solde==0?`<span class="amt ok">${c.nc?"Réglé":"Nouveau"}</span>`:`<span class="amt ${c.solde<0?"pos":""}">${fmt(c.solde)} F<small>${c.solde<0?"d'avance":"à payer"}</small></span>`}</button>`).join("")
-  :`<div class="empty"><b>${all.length?"Aucun résultat":"Aucun client pour le moment"}</b>${all.length?"":"Touchez le bouton doré pour ajouter un client."}</div>`;
+  const l=all.filter(c=>c.nom.toLowerCase().includes(q.trim().toLowerCase())&&(flt!="due"||c.solde>0));
+  $("#list").innerHTML=l.length?l.map(c=>`<div class="row" data-a="client" data-v="${esc(c.nom)}"><span class="av" style="background:${hue(c.nom)}">${esc(c.nom[0].toUpperCase())}</span><span class="mid"><b>${esc(c.nom)}</b><span>${c.nc?`${c.nc} crédit${c.nc>1?"s":""} · dernier : ${dt(c.last)}`:"Aucun crédit · ajouté "+dt(c.last)}</span></span>${c.solde==0?`<span class="amt ok">${c.nc?"Réglé":"Nouveau"}</span>`:`<span class="amt ${c.solde<0?"pos":""}">${fmt(c.solde)} F<small>${c.solde<0?"d'avance":"à payer"}</small></span>`}${c.solde>0?`<button class="wab" data-a="wa" data-v="${esc(c.nom)}" aria-label="Relancer sur WhatsApp"><svg viewBox="0 0 24 24"><path d="M21 12a8.500 8.500 0 0 1-12.600 7.400L3 21l1.600-5.200A8.500 8.500 0 1 1 21 12z"/></svg></button>`:""}</div>`).join("")
+  :`<div class="empty"><b>${flt=="due"&&all.length?"Personne à relancer":all.length?"Aucun résultat":"Aucun client pour le moment"}</b>${all.length?"":"Touchez le bouton doré pour ajouter un client."}</div>`;
 }
 function vList(t){
   const cr=t=="credits",ty=cr?"credit":"remboursement";
@@ -184,9 +233,22 @@ function openForm(type,nom,back){
   setTimeout(()=>$("#m").focus(),250);
 }
 function openNewClient(){sheet(`<h2>Nouveau client</h2><label>Nom du client</label><input class="in" id="n" placeholder="Ex : Fatou Diop" autocomplete="off"><label>Téléphone (WhatsApp)</label><input class="in" id="t" type="tel" enterkeyhint="done" placeholder="77 123 45 67"><button class="btn" data-a="savec">Ajouter le client</button>`);setTimeout(()=>$("#n").focus(),250)}
-function openSettings(){sheet(`<h2>Réglages</h2><label>Nom de la boutique</label><input class="in" id="sn" value="${esc(shop)}" maxlength="30">
-  <button class="btn" data-a="shopname">Enregistrer</button>
-  <h3>Sauvegarde</h3><div class="btns"><button class="btn alt" data-a="export">Exporter</button><button class="btn alt" data-a="import">Importer</button></div>
+function vStock(){
+  const l=[...S].sort((a,b)=>(b.qte<=b.min)-(a.qte<=a.min)||a.nom.localeCompare(b.nom));
+  const val=S.reduce((s,p)=>s+p.prix*p.qte,0),low=S.filter(p=>p.qte<=p.min).length;
+  return `<section class="stat st"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10"/></svg></span><div><span>Valeur du stock</span><b>${fmt(val)} <small>FCFA</small></b></div><em class="${low?"low":""}">${low}<small>presque fini${low>1?"s":""}</small></em></section>`+
+  (l.length?l.map(p=>{const lo=p.qte<=p.min;return `<div class="row" data-a="editp" data-v="${p.id}"><span class="mid"><b>${esc(p.nom)}</b><span class="${lo?"low":""}">${lo?"Presque fini · ":""}${fmt(p.prix)} F l'unité</span></span><span class="qty"><button data-a="qm" data-v="${p.id}" aria-label="Moins">−</button><b class="${lo?"low":""}">${p.qte}</b><button data-a="qp" data-v="${p.id}" aria-label="Plus">+</button></span></div>`}).join("")
+  :`<div class="empty"><b>Aucun produit</b>Touchez « + Nouveau produit » pour commencer.</div>`);
+}
+function openProduct(id){const p=S.find(x=>x.id==id);cur={pid:p?p.id:""};
+  sheet(`<h2>${p?"Modifier le produit":"Nouveau produit"}</h2><label>Nom du produit</label><input class="in" id="pn" value="${esc(p?p.nom:"")}" placeholder="Ex : Sucre 1 kg" autocomplete="off"><label>Prix de vente (FCFA)</label><input class="in" id="pp" inputmode="numeric" value="${p?p.prix:""}" placeholder="0"><label>Quantité en stock</label><input class="in" id="pq" inputmode="numeric" value="${p?p.qte:""}" placeholder="0"><label>Prévenir quand il en reste</label><input class="in" id="pm" inputmode="numeric" enterkeyhint="done" value="${p?p.min:3}">${p?`<button class="btn alt" data-a="delp" data-v="${p.id}">Supprimer ce produit</button>`:""}<button class="btn" data-a="savep">Enregistrer</button>`);
+  if(!p)setTimeout(()=>$("#pn").focus(),250)}
+function openSettings(){const l=lic(),hasPin=!!localStorage.getItem("borbook-pin");
+  const info=l.essai?`Essai gratuit : encore ${Math.max(0,Math.ceil((l.fin-Date.now())/864e5))} jour(s)`:`Abonnement actif jusqu'au ${new Date(l.fin-1).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}`;
+  sheet(`<h2>Réglages</h2><label>Nom de la boutique</label><input class="in" id="sn" value="${esc(shop)}" maxlength="30"><button class="btn" data-a="shopname">Enregistrer</button>
+  <h3>Abonnement</h3><p class="hint" style="text-align:left;margin:0 0 8px"><b>${info}</b></p><input class="in" inputmode="numeric" placeholder="Nouveau code d'activation"><button class="btn alt" data-a="useCode" style="margin-top:8px">Ajouter le code</button>
+  <h3>Sécurité</h3><button class="btn alt" data-a="setPin" style="margin-top:0">${hasPin?"Changer le code PIN":"Activer un code PIN"}</button>${hasPin?`<button class="btn alt" data-a="delPin">Supprimer le code PIN</button>`:""}
+  <h3>Sauvegarde</h3><div class="btns"><button class="btn alt" data-a="export" style="margin-top:0">Exporter</button><button class="btn alt" data-a="import" style="margin-top:0">Importer</button></div>
   <p class="hint">Vos données restent sur ce téléphone. Faites une sauvegarde de temps en temps et envoyez-la-vous sur WhatsApp.</p>`)}
 
 /* ---------- Actions ---------- */
@@ -195,6 +257,27 @@ const A={
   home:()=>{view=null;render();scrollTo(0,0)},
   client:v=>{view=v;render();scrollTo(0,0)},
   settings:openSettings,newc:openNewClient,
+  flt:v=>{flt=v;render()},newp:()=>openProduct(""),editp:v=>openProduct(v),
+  qm:v=>{const p=S.find(x=>x.id==v);if(p){p.qte=Math.max(0,p.qte-1);saveS();render()}},
+  qp:v=>{const p=S.find(x=>x.id==v);if(p){p.qte++;saveS();render()}},
+  savep:()=>{const nom=$("#pn").value.trim(),n=x=>Number($(x).value.replace(/\D/g,""))||0;if(!nom)return toast("Entrez le nom du produit");
+    const d={nom,prix:n("#pp"),qte:n("#pq"),min:n("#pm")};
+    if(cur.pid)Object.assign(S.find(x=>x.id==cur.pid),d);else S.push({id:"p"+Date.now()+Math.random().toString(36).slice(2,5),...d});
+    saveS();render();close();toast("Enregistré ✔")},
+  delp:(v,t)=>{if(t.dataset.s!="1"){t.dataset.s="1";t.textContent="Sûr ?";setTimeout(()=>{t.dataset.s="";t.textContent="Supprimer ce produit"},3000);return}
+    S=S.filter(x=>x.id!=v);saveS();render();close();toast("Supprimé")},
+  useCode:(v,t)=>{const x=t.parentNode.querySelector("input").value.replace(/\D/g,""),f=parseCode(x);
+    if(!f||Date.now()>=f+864e5)return toast("Code non valide ou expiré");
+    try{localStorage.setItem("borbook-lic",x)}catch(e){}hideLock();close();toast("Activé ✔")},
+  setPin:()=>{close();pin="";pinMode="new1";pinShow()},
+  delPin:()=>{localStorage.removeItem("borbook-pin");close();toast("Code PIN supprimé")},
+  key:v=>{if(pin.length>=4)return;pin+=v;pin.length<4?pinShow():pinDone()},
+  keyd:()=>{pin=pin.slice(0,-1);pinShow()},
+  cancelPin:()=>{pin="";pinMode=null;hideLock()},
+  forgot:()=>askCode("Entrez le code d'activation que vous avez reçu pour supprimer le code PIN.","resetPin"),
+  resetPin:(v,t)=>{const f=parseCode(t.parentNode.querySelector("input").value);if(!f)return toast("Code non valide");
+    localStorage.removeItem("borbook-pin");pinMode=null;hideLock();toast("Code PIN supprimé")},
+  backPin:()=>{pin="";pinMode="unlock";pinShow()},
   savec:()=>{const nom=$("#n").value.trim();if(!nom)return toast("Entrez le nom du client");
     if(!client(nom))E.push({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),type:"client",nom,montant:0,detail:"",tel:$("#t").value.trim(),mode:"",date:Date.now()});
     save();view=client(nom).nom;render();close();scrollTo(0,0);toast("Client ajouté ✔")},
@@ -215,19 +298,21 @@ const A={
     const m=`Bonjour ${c.nom}, ici ${shop}. Petit rappel : il vous reste ${fmt(c.solde)} FCFA à régler. Merci et bonne journée !`;
     window.open("https://wa.me/"+n+"?text="+encodeURIComponent(m),"_blank")},
   shopname:()=>{shop=$("#sn").value.trim()||"Ma boutique";try{localStorage.setItem(SK,shop)}catch(e){}render();close();toast("Enregistré ✔")},
-  export:()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(E)],{type:"application/json"}));a.download="borbook-"+new Date().toISOString().slice(0,10)+".json";a.click();toast("Sauvegarde téléchargée")},
+  export:()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({v:2,e:E,s:S})],{type:"application/json"}));a.download="borbook-"+new Date().toISOString().slice(0,10)+".json";a.click();toast("Sauvegarde téléchargée")},
   import:()=>$("#file").click()
 };
 /* Enregistrer marche tout de suite, même avec le clavier ouvert */
-const FAST=["save","savec","shopname"];let fired=0;
-document.addEventListener("pointerup",e=>{const t=e.target.closest("#sheet [data-a]");if(t&&FAST.includes(t.dataset.a)){fired=Date.now();A[t.dataset.a](t.dataset.v,t)}});
+const FAST=["save","savec","shopname","savep","useCode","resetPin"];let fired=0;
+document.addEventListener("pointerup",e=>{const t=e.target.closest("#sheet [data-a],#lock [data-a]");if(t&&FAST.includes(t.dataset.a)){fired=Date.now();A[t.dataset.a](t.dataset.v,t)}});
 document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(!t||!A[t.dataset.a])return;if(FAST.includes(t.dataset.a)&&Date.now()-fired<800)return;A[t.dataset.a](t.dataset.v,t)});
-document.addEventListener("keydown",e=>{if(e.key!="Enter"||!e.target.closest("#sheet input"))return;const b=$("#sheet [data-a=save],#sheet [data-a=savec],#sheet [data-a=shopname]");if(b){e.preventDefault();A[b.dataset.a](b.dataset.v,b)}});
+document.addEventListener("keydown",e=>{if(e.key!="Enter"||!e.target.closest("#sheet input,#lock input"))return;const b=$("#lock.open [data-a=useCode],#lock.open [data-a=resetPin],#sheet [data-a=save],#sheet [data-a=savec],#sheet [data-a=savep],#sheet [data-a=shopname]");if(b){e.preventDefault();A[b.dataset.a](b.dataset.v,b)}});
 $("#file").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
-  r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d))throw 0;const ids=new Set(E.map(x=>x.id));
-    let n=0;d.forEach(x=>{if(x&&x.id&&x.type&&!ids.has(x.id)){E.push(x);n++}});save();render();close();toast(n+" ligne(s) ajoutée(s)")}catch(_){toast("Fichier non valide")}};
+  r.onload=()=>{try{const d=JSON.parse(r.result),ee=Array.isArray(d)?d:d.e,ss=Array.isArray(d)?[]:(d.s||[]);if(!Array.isArray(ee)||!Array.isArray(ss))throw 0;
+    const ids=new Set(E.map(x=>x.id)),sid=new Set(S.map(x=>x.id));let n=0;
+    ee.forEach(x=>{if(x&&x.id&&x.type&&!ids.has(x.id)){E.push(x);n++}});ss.forEach(x=>{if(x&&x.id&&x.nom&&!sid.has(x.id)){S.push(x);n++}});
+    save();saveS();render();close();toast(n+" ligne(s) ajoutée(s)")}catch(_){toast("Fichier non valide")}};
   r.readAsText(f);e.target.value=""};
-render();
+render();start();
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}));
 </script>
 </body>
