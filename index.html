@@ -140,7 +140,7 @@ function lic(){const f=+localStorage.getItem("borbook-fin")||0;if(Date.now()<f)r
   const fin=t0+TRIAL*864e5;return{ok:Date.now()<fin,fin,essai:1}}
 function showLock(h){$("#lock").innerHTML=h;$("#lock").classList.add("open")}
 function hideLock(){$("#lock").classList.remove("open");$("#lock").innerHTML=""}
-function askCode(msg,act){showLock(`<h2>${act?"Code PIN oublié":"Activation"}</h2><p>${msg}</p>${act?"":`<p>Votre numéro :<br><b style="font-size:30px;letter-spacing:.12em">${myId()}</b></p>`}<input class="in" inputmode="numeric" maxlength="7" placeholder="Code (6 chiffres)" autocomplete="off" enterkeyhint="done"><button class="btn" data-a="${act||"useCode"}">${act?"Réinitialiser":"Activer"}</button>${CONTACT&&!act?`<a class="lnk" href="https://wa.me/${CONTACT}?text=${encodeURIComponent("Bonjour, je voudrais un code BorBook. Mon numéro : "+myId())}" target="_blank">Demander un code sur WhatsApp</a>`:""}${act?'<button class="lnk" data-a="backPin">Retour</button>':""}`)}
+function askCode(msg,act){showLock(`<h2>${act?"Code PIN oublié":"Activation"}</h2><p>${msg}</p>${act?"":`<p>Votre numéro :<br><b style="font-size:30px;letter-spacing:.12em">${myId()}</b></p>`}<input class="in" inputmode="numeric" maxlength="7" placeholder="Code (6 chiffres)" autocomplete="off" enterkeyhint="done"><button class="btn" data-a="${act||"useCode"}">${act?"Réinitialiser":"Activer"}</button>${CONTACT&&!act?`<a class="lnk" href="https://wa.me/${CONTACT}?text=${encodeURIComponent("Bonjour, je voudrais un code BorBook. Mon numéro : "+myId())}" target="_blank" rel="noopener noreferrer">Demander un code sur WhatsApp</a>`:""}${act?'<button class="lnk" data-a="backPin">Retour</button>':""}`)}
 let pin="",first="",pinMode=null;
 function pinShow(){const T={unlock:["Code PIN","Entrez votre code"],new1:["Nouveau code PIN","Choisissez 4 chiffres"],new2:["Confirmez","Entrez-le encore une fois"]}[pinMode];
   showLock(`<h2>${T[0]}</h2><p>${T[1]}</p><div class="dots">${[0,1,2,3].map(i=>`<i class="${i<pin.length?"f":""}"></i>`).join("")}</div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-a="key" data-v="${n}">${n}</button>`).join("")}<button style="visibility:hidden"></button><button data-a="key" data-v="0">0</button><button data-a="keyd">⌫</button></div>${pinMode=="unlock"?'<button class="lnk" data-a="forgot">Code oublié ?</button>':'<button class="lnk" data-a="cancelPin">Annuler</button>'}`)}
@@ -189,12 +189,13 @@ function render(){
 }
 function vClients(){
   const n=clients().filter(c=>c.solde>0).length;
-  return `<div class="sr"><input class="in" id="q" placeholder="Chercher un client" value="${esc(q)}"><button class="plus" data-a="newc" aria-label="Nouveau client"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3.500 20c.6-3.600 3.200-5.500 6.500-5.500M18 9v6M15 12h6"/></svg></button></div>
+  return `<div class="sr"><input class="in" id="q" placeholder="Chercher un client ou un numéro" value="${esc(q)}"><button class="plus" data-a="newc" aria-label="Nouveau client"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3.500 20c.6-3.600 3.200-5.500 6.500-5.500M18 9v6M15 12h6"/></svg></button></div>
   <div class="chips2"><button class="fc ${flt=="all"?"on":""}" data-a="flt" data-v="all">Tous</button><button class="fc ${flt=="due"?"on":""}" data-a="flt" data-v="due">À relancer (${n})</button></div><div id="list"></div>`;
 }
 function fillList(){
   const all=clients().sort((a,b)=>(b.solde>0)-(a.solde>0)||b.solde-a.solde||b.last-a.last);
-  const l=all.filter(c=>c.nom.toLowerCase().includes(q.trim().toLowerCase())&&(flt!="due"||c.solde>0));
+  const term=q.trim().toLowerCase();
+  const l=all.filter(c=>(c.nom.toLowerCase().includes(term)||(c.tel||"").toLowerCase().includes(term))&&(flt!="due"||c.solde>0));
   $("#list").innerHTML=l.length?l.map(c=>`<div class="row" data-a="client" data-v="${esc(c.nom)}"><span class="av" style="background:${hue(c.nom)}">${esc(c.nom[0].toUpperCase())}</span><span class="mid"><b>${esc(c.nom)}</b><span>${c.nc?`${c.nc} crédit${c.nc>1?"s":""} · dernier : ${dt(c.last)}`:"Aucun crédit · ajouté "+dt(c.last)}</span></span>${c.solde==0?`<span class="amt ok">${c.nc?"Réglé":"Nouveau"}</span>`:`<span class="amt ${c.solde<0?"pos":""}">${fmt(c.solde)} F<small>${c.solde<0?"d'avance":"à payer"}</small></span>`}${c.solde>0?`<button class="wab" data-a="wa" data-v="${esc(c.nom)}" aria-label="Relancer sur WhatsApp"><svg viewBox="0 0 24 24"><path d="M21 12a8.500 8.500 0 0 1-12.600 7.400L3 21l1.600-5.200A8.500 8.500 0 1 1 21 12z"/></svg></button>`:""}</div>`).join("")
   :`<div class="empty"><b>${flt=="due"&&all.length?"Personne à relancer":all.length?"Aucun résultat":"Aucun client pour le moment"}</b>${all.length?"":"Touchez le bouton doré pour ajouter un client."}</div>`;
 }
@@ -298,14 +299,15 @@ const A={
     if(!(montant>0))return toast("Entrez un montant");
     if(!nom)return toast("Entrez le nom du client");
     E.push({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),type,nom,montant,detail:$("#d").value.trim(),tel:$("#t")?$("#t").value.trim():"",mode:type=="remboursement"?cur.mode:"",date:Date.now()});
-    save();if(cur.back)view=nom;render();close();toast("Enregistré ✔");
+    save();if(cur.back){const found=client(nom);view=found?found.nom:nom}render();close();toast("Enregistré ✔");
   },
   del:(v,t)=>{
     if(t.dataset.s!="1"){t.dataset.s="1";t.textContent="Sûr ?";t.classList.add("sure");setTimeout(()=>{t.dataset.s="";t.textContent="✕";t.classList.remove("sure")},3000);return}
     E=E.filter(e=>e.id!=v);save();render();toast("Supprimé")},
-  wa:v=>{const c=client(v);if(c.solde<=0)return toast("Rien à relancer");let n=(c.tel||"").replace(/\D/g,"");if(n.length==9)n="221"+n;
+  wa:v=>{const c=client(v);if(!c||c.solde<=0)return toast("Rien à relancer");let n=(c.tel||"").replace(/\D/g,"");if(n.length==9)n="221"+n;
+    if(n.length<8)return toast("Ajoutez le numéro WhatsApp du client");
     const m=`Bonjour ${c.nom}, ici ${shop}. Petit rappel : il vous reste ${fmt(c.solde)} FCFA à régler. Merci et bonne journée !`;
-    window.open("https://wa.me/"+n+"?text="+encodeURIComponent(m),"_blank")},
+    window.open("https://wa.me/"+n+"?text="+encodeURIComponent(m),"_blank","noopener,noreferrer")},
   shopname:()=>{shop=$("#sn").value.trim()||"Ma boutique";try{localStorage.setItem(SK,shop)}catch(e){}render();close();toast("Enregistré ✔")},
   export:()=>shareFile(JSON.stringify({v:2,e:E,s:S}),"borbook-sauvegarde-"+new Date().toISOString().slice(0,10)+".json"),
   csv:()=>{const rows=[["Date","Heure","Client","Type","Montant (FCFA)","Précision","Payé en"]];
@@ -321,12 +323,13 @@ document.addEventListener("keydown",e=>{if(e.key!="Enter"||!e.target.closest("#s
 $("#file").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{try{const d=JSON.parse(r.result),ee=Array.isArray(d)?d:d.e,ss=Array.isArray(d)?[]:(d.s||[]);if(!Array.isArray(ee)||!Array.isArray(ss))throw 0;
     const ids=new Set(E.map(x=>x.id)),sid=new Set(S.map(x=>x.id));let n=0;
-    ee.forEach(x=>{if(x&&x.id&&x.type&&!ids.has(x.id)){E.push(x);n++}});ss.forEach(x=>{if(x&&x.id&&x.nom&&!sid.has(x.id)){S.push(x);n++}});
+    ee.forEach(x=>{if(x&&x.id&&typeof x.type=="string"&&typeof x.nom=="string"&&typeof x.montant=="number"&&Number.isFinite(x.montant)&&typeof x.date=="number"&&Number.isFinite(x.date)&&!ids.has(x.id)){E.push(x);n++}});
+    ss.forEach(x=>{if(x&&x.id&&typeof x.nom=="string"&&typeof x.prix=="number"&&Number.isFinite(x.prix)&&typeof x.qte=="number"&&Number.isFinite(x.qte)&&!sid.has(x.id)){S.push(x);n++}});
     save();saveS();render();close();toast(n+" ligne(s) ajoutée(s)")}catch(_){toast("Ce n'est pas une sauvegarde BorBook")}};
   r.readAsText(f);e.target.value=""};
 render();start();
 if("serviceWorker"in navigator){const had=!!navigator.serviceWorker.controller;let rl=0;
-  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||rl)return;rl=1;const go=()=>$("#back").classList.contains("open")?setTimeout(go,3000):location.reload();go()});
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||rl)return;rl=1;const go=()=>$("#back").classList.contains("open")||document.activeElement&&document.activeElement.matches("input,textarea")?setTimeout(go,3000):location.reload();go()});
   addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update()})}).catch(()=>{}));}
 </script>
 </body>
