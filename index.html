@@ -221,10 +221,12 @@ async function pushCloudBackup(){
     });
   }catch(e){}
 }
+function welcome(){showLock(`<h2>Bienvenue sur BorBook</h2><p style="text-align:left;line-height:1.7">1. Ajoutez vos clients<br>2. Notez chaque crédit donné<br>3. Notez chaque paiement reçu et relancez sur WhatsApp</p><p>Notez ces deux infos sur papier :<br><b style="font-size:26px">N° ${myId()}</b><br><b style="font-size:15px;word-break:break-all">Clé ${myKey()}</b></p><p style="font-size:13px">Elles servent à retrouver vos clients si le téléphone est perdu.</p><button class="btn" data-a="welcomeOk">J'ai noté, commencer</button>`)}
 function start(){const l=lic();
   if(l.tampered){showClockLock();syncServerClock();return}
   if(!l.ok){askCode(localStorage.getItem("borbook-fin")?"Votre abonnement est terminé. Entrez un nouveau code d'activation.":"Votre essai gratuit de "+TRIAL+" jours est terminé. Entrez le code d'activation reçu pour continuer.");return}
-  if(PIN_ON&&localStorage.getItem("borbook-pin")){pin="";pinMode="unlock";pinShow()}
+  if(!localStorage.getItem("borbook-welcome")){welcome()}
+  else if(PIN_ON&&localStorage.getItem("borbook-pin")){pin="";pinMode="unlock";pinShow()}
   const j=Math.ceil((l.fin-Date.now())/864e5);if(j<=3)setTimeout(()=>toast("Votre accès se termine dans "+j+" jour"+(j>1?"s":"")),800);
   syncServerClock();
 }
@@ -293,7 +295,7 @@ function vClient(){
   const rows=h.map(e=>({e,r:r+=e.type=="credit"?e.montant:-e.montant})).reverse();
   const np=h.length-c.nc,owe=c.solde>0;
   return `<div class="top"><button class="bk" data-a="home">‹ Retour</button></div>
-  <section class="cc ${owe?"owe":"ok"}"><h2>${esc(c.nom)}</h2><b>${fmt(c.solde)} FCFA</b><p>${owe?"reste à payer":c.solde<0?"payé en avance":"tout est réglé"}</p>${c.tel?`<a href="tel:${esc(c.tel.replace(/[^\d+]/g,""))}">Appeler ${esc(c.tel)}</a>`:""}</section>
+  <section class="cc ${owe?"owe":"ok"}"><h2>${esc(c.nom)}</h2><b>${fmt(c.solde)} FCFA</b><p>${owe?"reste à payer":c.solde<0?"payé en avance":"tout est réglé"}</p>${c.tel?`<a href="tel:${esc(c.tel.replace(/[^\d+]/g,""))}">Appeler ${esc(c.tel)}</a>`:""}</section><button class="btn alt" data-a="releve" data-v="${esc(c.nom)}" style="margin-top:0;margin-bottom:6px">Envoyer le relevé sur WhatsApp</button>
   <h3>Historique · ${c.nc} crédit${c.nc>1?"s":""}, ${np} paiement${np>1?"s":""}</h3>`+rows.map(({e,r})=>{const cr=e.type=="credit";
   return `<div class="row" data-a="edit" data-v="${e.id}"><span class="mid"><b style="color:${cr?"var(--red)":"var(--ok)"}">${cr?"Crédit":"Paiement reçu"}${e.due&&cr?`<i class="late" style="background:#f4efe2;color:var(--mut)">avant le ${new Date(e.due).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}</i>`:""}</b><span>${dt(e.date)}</span>${e.mode||e.detail?`<span>${esc([e.mode,e.detail].filter(Boolean).join(" · "))}</span>`:""}</span><span class="amt ${cr?"":"pos"}">${cr?"":"−"}${fmt(e.montant)} F<small>Reste ${r<0?"−":""}${fmt(r)}</small></span><button class="x" data-a="del" data-v="${e.id}" aria-label="Supprimer">✕</button></div>`}).join("")+(rows.length?"":'<div class="empty"><b>Aucun crédit</b>Touchez « + Crédit » pour en noter un.</div>');
 }
@@ -335,6 +337,7 @@ function openSettings(){const l=lic(),hasPin=!!localStorage.getItem("borbook-pin
   ${PIN_ON?`<h3>Sécurité</h3><button class="btn alt" data-a="setPin" style="margin-top:0">${hasPin?"Changer le code PIN":"Activer un code PIN"}</button>${hasPin?`<button class="btn alt" data-a="delPin">Supprimer le code PIN</button>`:""}`:""}
   <h3>Sauvegarde</h3><p class="hint" style="text-align:left;margin:0 0 8px">Notez ces deux infos : numéro <b>${myId()}</b> · clé <b>${myKey()}</b></p><input class="in" id="rid" inputmode="numeric" placeholder="Restaurer : numéro boutique"><input class="in" id="rk" placeholder="Restaurer : clé secrète" style="margin-top:8px"><button class="btn alt" data-a="cloud" style="margin-top:8px;margin-bottom:10px">Retrouver depuis le cloud</button><div class="btns"><button class="btn alt" data-a="export" style="margin-top:0">Sauvegarder</button><button class="btn alt" data-a="import" style="margin-top:0">Retrouver</button></div>
   <button class="btn alt" data-a="csv">Tableau lisible (Excel)</button>
+  <h3>Aide</h3><button class="btn alt" data-a="report" style="margin-top:0">Signaler un problème</button>
   <p class="hint"><b>Sauvegarder</b> : envoie un fichier de secours sur WhatsApp ou dans vos fichiers et synchronise vers le cloud. <b>Retrouver</b> : choisissez ce fichier pour récupérer tous vos clients (cherchez-le dans « Récents », « Téléchargements » ou WhatsApp).</p>`)}
 
 async function shareFile(txt,name){const type=name.endsWith(".csv")?"text/csv":"text/plain",f=new File([txt],name,{type});
@@ -357,6 +360,7 @@ const A={
     S=S.filter(x=>x.id!=v);saveS();render();close();toast("Supprimé")},
   recheckClock:async()=>{const ok=await syncServerClock();const l=lic();if(ok&&!l.tampered&&l.ok){hideLock();toast("Heure vérifiée ✔")}else{toast("Réglez l'heure automatique du téléphone")}},
   useCode:async(v,t)=>{const r=await activateWithApi(t.previousElementSibling?t.previousElementSibling.value:"");if(!r.ok)return toast(r.error||"Code non valide");hideLock();close();toast("Activé ("+r.days+"j) ✔")},
+  welcomeOk:()=>{try{localStorage.setItem("borbook-welcome","1")}catch(e){}hideLock()},
   setPin:()=>{close();pin="";pinMode="new1";pinShow()},
   delPin:()=>{localStorage.removeItem("borbook-pin");close();toast("Code PIN supprimé")},
   key:v=>{if(pin.length>=4)return;pin+=v;pin.length<4?pinShow():pinDone()},
@@ -403,6 +407,14 @@ const A={
       (d.payload.e||[]).forEach(x=>{if(x&&x.id&&!ids.has(x.id)){E.push(x);n++}});(d.payload.s||[]).forEach(x=>{if(x&&x.id&&!sid.has(x.id)){S.push(x);n++}});
       try{localStorage.setItem("borbook-id",id);localStorage.setItem("borbook-key",k)}catch(e){}
       save();saveS();render();close();toast(n+" ligne(s) retrouvée(s)")}catch(e){toast("Connexion impossible")}},
+  report:()=>{if(!CONTACT)return toast("Contact d'aide non configuré");
+    window.open("https://wa.me/"+CONTACT+"?text="+encodeURIComponent("Bonjour, j'ai un problème avec BorBook. Boutique n°"+myId()+" ("+shop+"). Voici ce qui se passe : "),"_blank","noopener,noreferrer")},
+  releve:v=>{const c=client(v);if(!c)return;
+    const h=E.filter(e=>isC(e)&&same(e.nom,c.nom)).sort((a,b)=>a.date-b.date).slice(-15);
+    const L=h.map(e=>{const d=new Date(e.date).toLocaleDateString("fr-FR",{day:"numeric",month:"short"}),cr=e.type=="credit";return d+" : "+(cr?"Crédit +":"Paiement −")+fmt(e.montant)+" F"+(e.detail?" ("+e.detail+")":"")});
+    const m=`Bonjour ${c.nom}, voici votre relevé chez ${shop} :\n${L.join("\n")}\n\n`+(c.solde>0?`Reste à payer : ${fmt(c.solde)} FCFA.`:"Tout est réglé. Merci !");
+    let n=normTel(c.tel);if(n.length==9)n="221"+n;
+    window.open("https://wa.me/"+(n.length>=11?n:"")+"?text="+encodeURIComponent(m),"_blank","noopener,noreferrer")},
   import:()=>$("#file").click()
 };
 const FAST=["save","savec","shopname","savep","useCode","resetPin","recheckClock"];let fired=0;
