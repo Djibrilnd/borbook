@@ -128,15 +128,32 @@ let E=[];try{E=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
 let S=[];try{S=JSON.parse(localStorage.getItem("borbook-stock"))||[]}catch(e){}
 const saveS=()=>{try{localStorage.setItem("borbook-stock",JSON.stringify(S))}catch(e){toast("Sauvegarde impossible")}};
 
-/* ---- Abonnement & Cloud Cloudflare ---- */
+/* ---- Abonnement, Horloge & Cloud Cloudflare ---- */
 const API_BASE="https://borbook-api.djndione08.workers.dev";
 const TRIAL=14,CONTACT="";
 function myId(){let i=localStorage.getItem("borbook-id");if(!i){i=String(10000+Math.floor(Math.random()*90000));try{localStorage.setItem("borbook-id",i)}catch(e){}}return i}
-function lic(){const f=+localStorage.getItem("borbook-fin")||0;if(Date.now()<f)return{ok:1,fin:f,essai:0};
-  let t0=+localStorage.getItem("borbook-t0");if(!t0){t0=Date.now();try{localStorage.setItem("borbook-t0",t0)}catch(e){}}
-  const fin=t0+TRIAL*864e5;return{ok:Date.now()<fin,fin,essai:1}}
+function trackClock(now){
+  const prev=+localStorage.getItem("borbook-maxnow")||0;
+  if(prev&&now+36e5<prev)return{tampered:1,eff:prev};
+  const eff=Math.max(now,prev);
+  try{localStorage.setItem("borbook-maxnow",String(eff))}catch(e){}
+  return{tampered:0,eff};
+}
+function lic(){
+  const clk=trackClock(Date.now()),now=clk.eff;
+  if(clk.tampered)return{ok:0,tampered:1,fin:0,essai:0};
+  const f=+localStorage.getItem("borbook-fin")||0;
+  if(now<f)return{ok:1,fin:f,essai:0};
+  let t0=+localStorage.getItem("borbook-t0");
+  if(!t0){t0=now;try{localStorage.setItem("borbook-t0",t0)}catch(e){}}
+  const fin=t0+TRIAL*864e5;
+  return{ok:now<fin,fin,essai:1};
+}
 function showLock(h){$("#lock").innerHTML=h;$("#lock").classList.add("open")}
 function hideLock(){$("#lock").classList.remove("open");$("#lock").innerHTML=""}
+function showClockLock(){
+  showLock(`<h2>Heure incorrecte</h2><p>L'heure de votre téléphone a été reculée. Réglez l'heure automatique sur votre appareil puis cliquez sur Vérifier.</p><button class="btn" data-a="recheckClock">Vérifier l'heure</button>`);
+}
 function askCode(msg,act){showLock(`<h2>${act?"Code PIN oublié":"Activation"}</h2><p>${msg}</p>${act?"":`<p>Votre numéro :<br><b style="font-size:30px;letter-spacing:.12em">${myId()}</b></p>`}<input class="in" inputmode="numeric" maxlength="7" placeholder="Code (6 chiffres)" autocomplete="off" enterkeyhint="done"><button class="btn" data-a="${act||"useCode"}">${act?"Réinitialiser":"Activer"}</button>${CONTACT&&!act?`<a class="lnk" href="https://wa.me/${CONTACT}?text=${encodeURIComponent("Bonjour, je voudrais un code BorBook. Mon numéro : "+myId())}" target="_blank" rel="noopener noreferrer">Demander un code sur WhatsApp</a>`:""}${act?'<button class="lnk" data-a="backPin">Retour</button>':""}`)}
 let pin="",first="",pinMode=null;
 function pinShow(){const T={unlock:["Code PIN","Entrez votre code"],new1:["Nouveau code PIN","Choisissez 4 chiffres"],new2:["Confirmez","Entrez-le encore une fois"]}[pinMode];
@@ -147,6 +164,26 @@ async function pinDone(){const g=pin;pin="";const hashed=await ph(g);
   else if(pinMode=="new1"){first=hashed;pinMode="new2";pinShow()}
   else if(hashed==first){try{localStorage.setItem("borbook-pin",hashed)}catch(e){}pinMode=null;hideLock();toast("Code PIN activé ✔")}
   else{pinMode="new1";toast("Les codes sont différents");pinShow()}}
+async function syncServerClock(){
+  try{
+    const res=await fetch(`${API_BASE}/api/health`,{cache:"no-store"});
+    const srvHdr=res.headers.get("date");
+    const data=await res.json().catch(()=>({}));
+    const srvMs=Number(data.now)||Number(data.server_now)||(srvHdr?Date.parse(srvHdr):0);
+    if(srvMs>1700000000000){
+      const prev=+localStorage.getItem("borbook-maxnow")||0;
+      const best=Math.max(prev,srvMs);
+      try{localStorage.setItem("borbook-maxnow",String(best))}catch(e){}
+      if(Date.now()+36e5<srvMs){showClockLock();return false}
+      const l=lic();
+      if(!l.ok){
+        askCode(localStorage.getItem("borbook-fin")?"Votre abonnement est terminé. Entrez un nouveau code d'activation.":"Votre essai gratuit de "+TRIAL+" jours est terminé. Entrez le code d'activation reçu pour continuer.");
+        return false;
+      }
+    }
+  }catch(e){}
+  return true;
+}
 async function activateWithApi(rawCode){
   const code=String(rawCode||"").replace(/\D/g,""),shop_id=myId();
   if(shop_id.length!==5||code.length<6)return{ok:false,error:"Code non valide"};
@@ -156,11 +193,14 @@ async function activateWithApi(rawCode){
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({shop_id,code})
     });
+    const srvHdr=res.headers.get("date");
     const data=await res.json().catch(()=>({}));
+    const srvMs=Number(data.now)||Number(data.server_now)||(srvHdr?Date.parse(srvHdr):Date.now());
+    if(srvMs>1700000000000){try{localStorage.setItem("borbook-maxnow",String(srvMs))}catch(e){}}
     if(!res.ok||!data.ok)return{ok:false,error:data.error||"Code non valide"};
-    const days=Number(data.plan_days)||30;
-    const base=Math.max(Date.now(),+localStorage.getItem("borbook-fin")||0);
-    const fin=Number(data.expires_at)>Date.now()?Number(data.expires_at):(base+days*864e5);
+    const days=Number(data.plan_days)===365?365:30;
+    const base=Math.max(srvMs,+localStorage.getItem("borbook-fin")||0);
+    const fin=Number(data.expires_at)>srvMs?Number(data.expires_at):(base+days*864e5);
     try{localStorage.setItem("borbook-fin",String(fin))}catch(e){}
     return{ok:true,days};
   }catch(e){
@@ -177,11 +217,17 @@ async function pushCloudBackup(){
   }catch(e){}
 }
 function start(){const l=lic();
+  if(l.tampered){showClockLock();syncServerClock();return}
   if(!l.ok){askCode(localStorage.getItem("borbook-fin")?"Votre abonnement est terminé. Entrez un nouveau code d'activation.":"Votre essai gratuit de "+TRIAL+" jours est terminé. Entrez le code d'activation reçu pour continuer.");return}
   if(localStorage.getItem("borbook-pin")){pin="";pinMode="unlock";pinShow()}
-  const j=Math.ceil((l.fin-Date.now())/864e5);if(j<=3)setTimeout(()=>toast("Votre accès se termine dans "+j+" jour"+(j>1?"s":"")),800)}
+  const j=Math.ceil((l.fin-Date.now())/864e5);if(j<=3)setTimeout(()=>toast("Votre accès se termine dans "+j+" jour"+(j>1?"s":"")),800);
+  syncServerClock();
+}
 let hid=0;document.addEventListener("visibilitychange",()=>{if(document.hidden){hid=Date.now();return}
-  if(hid&&Date.now()-hid>30000&&localStorage.getItem("borbook-pin")&&!$("#lock").classList.contains("open")&&lic().ok){pin="";pinMode="unlock";pinShow()}});
+  const l=lic();if(l.tampered){showClockLock();syncServerClock();return}
+  if(!l.ok){askCode("Votre abonnement est terminé. Entrez un nouveau code d'activation.");return}
+  syncServerClock();
+  if(hid&&Date.now()-hid>30000&&localStorage.getItem("borbook-pin")&&!$("#lock").classList.contains("open")){pin="";pinMode="unlock";pinShow()}});
 let flt="all",shop=localStorage.getItem(SK)||"Ma boutique",tab="clients",view=null,q="",cur={};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -298,6 +344,7 @@ const A={
     saveS();render();close();toast("Enregistré ✔")},
   delp:(v,t)=>{if(t.dataset.s!="1"){t.dataset.s="1";t.textContent="Sûr ?";setTimeout(()=>{t.dataset.s="";t.textContent="Supprimer ce produit"},3000);return}
     S=S.filter(x=>x.id!=v);saveS();render();close();toast("Supprimé")},
+  recheckClock:async()=>{const ok=await syncServerClock();const l=lic();if(ok&&!l.tampered&&l.ok){hideLock();toast("Heure vérifiée ✔")}else{toast("Réglez l'heure automatique du téléphone")}},
   useCode:async(v,t)=>{const r=await activateWithApi(t.previousElementSibling?t.previousElementSibling.value:"");if(!r.ok)return toast(r.error||"Code non valide");hideLock();close();toast("Activé ("+r.days+"j) ✔")},
   setPin:()=>{close();pin="";pinMode="new1";pinShow()},
   delPin:()=>{localStorage.removeItem("borbook-pin");close();toast("Code PIN supprimé")},
@@ -334,7 +381,7 @@ const A={
     shareFile("\ufeff"+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(";")).join("\n"),"borbook-tableau-"+new Date().toISOString().slice(0,10)+".csv")},
   import:()=>$("#file").click()
 };
-const FAST=["save","savec","shopname","savep","useCode","resetPin"];let fired=0;
+const FAST=["save","savec","shopname","savep","useCode","resetPin","recheckClock"];let fired=0;
 document.addEventListener("pointerup",e=>{const t=e.target.closest("#sheet [data-a],#lock [data-a]");if(t&&FAST.includes(t.dataset.a)){fired=Date.now();A[t.dataset.a](t.dataset.v,t)}});
 document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(!t||!A[t.dataset.a])return;if(FAST.includes(t.dataset.a)&&Date.now()-fired<800)return;A[t.dataset.a](t.dataset.v,t)});
 document.addEventListener("keydown",e=>{if(e.key!="Enter"||!e.target.closest("#sheet input,#lock input"))return;const b=$("#lock.open [data-a=useCode],#lock.open [data-a=resetPin],#sheet [data-a=save],#sheet [data-a=savec],#sheet [data-a=savep],#sheet [data-a=shopname]");if(b){e.preventDefault();A[b.dataset.a](b.dataset.v,b)}});
