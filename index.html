@@ -130,7 +130,7 @@ const saveS=()=>{try{localStorage.setItem("borbook-stock",JSON.stringify(S))}cat
 
 /* ---- Abonnement, Horloge & Cloud Cloudflare ---- */
 const API_BASE="https://borbook-api.djndione08.workers.dev";
-const TRIAL=14,CONTACT="";
+const TRIAL=14,CONTACT="221763771224";
 const PRIX="Abonnement : 1 500 FCFA/mois · 4 000 F/3 mois · 14 000 F/an";
 function myKey(){let k=localStorage.getItem("borbook-key");if(!k){k=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,"0")).join("");try{localStorage.setItem("borbook-key",k)}catch(e){}}return k}
 const plafond=()=>+localStorage.getItem("borbook-plafond")||0;
