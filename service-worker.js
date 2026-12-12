@@ -1,4 +1,4 @@
-const CACHE = "borbook-v11";
+const CACHE = "borbook-v12";
 const FICHIERS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 async function propre(r) {
