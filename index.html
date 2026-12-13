@@ -137,6 +137,9 @@ const PRIX="Abonnement : 1 500 FCFA/mois · 4 000 F/3 mois · 14 000 F/an";
 function myKey(){let k=localStorage.getItem("borbook-key");if(!k){k=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,"0")).join("");try{localStorage.setItem("borbook-key",k)}catch(e){}}return k}
 const plafond=()=>+localStorage.getItem("borbook-plafond")||0;
 const ill=(s)=>`<svg viewBox="0 0 64 64" width="72" height="72" fill="none" stroke="#0d5c3a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto 10px"><circle cx="32" cy="32" r="28" fill="#dff2e7" stroke="none"/>${s=="s"?'<path d="M18 24l14-6 14 6-14 6-14-6zM18 24v16l14 6 14-6V24M32 30v16"/>':'<rect x="19" y="15" width="26" height="34" rx="4" fill="#fff"/><path d="M25 25h14M25 32h14M25 39h8" stroke="#f0b53a"/>'}</svg>`;
+const foot=()=>localStorage.getItem("borbook-footer")=="0"?"":"\n\nCarnet tenu avec BorBook : https://djibrilnd.github.io/borbook/";
+function recap(){const d=new Date(),m0=new Date(d.getFullYear(),d.getMonth(),1).getTime(),mo=E.filter(e=>isC(e)&&e.date>=m0),cr=mo.filter(e=>e.type=="credit").reduce((a,e)=>a+e.montant,0),pa=mo.filter(e=>e.type=="remboursement").reduce((a,e)=>a+e.montant,0),cl=clients(),top=cl.filter(c=>c.solde>0).sort((a,b)=>b.solde-a.solde).slice(0,3);
+  return `<h3 style="margin-top:0">Ce mois-ci</h3><p class="hint" style="text-align:left;margin:0 0 10px">Crédits donnés : <b>${fmt(cr)} F</b><br>Reçu : <b>${fmt(pa)} F</b><br>Clients en retard : <b>${cl.filter(c=>c.late).length}</b>${top.length?`<br>Doivent le plus : ${top.map(c=>esc(c.nom)+" ("+fmt(c.solde)+" F)").join(", ")}`:""}</p>`}
 const PIN_ON=false;if(!PIN_ON){try{localStorage.removeItem("borbook-pin")}catch(e){}}
 function myId(){let i=localStorage.getItem("borbook-id");if(!i){i=String(10000+Math.floor(Math.random()*90000));try{localStorage.setItem("borbook-id",i)}catch(e){}}return i}
 function trackClock(now){
@@ -248,7 +251,7 @@ const fmt=n=>String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g,"\u
 const dt=ts=>{const d=new Date(ts);return d.toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"})+" à "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})};
 const COLORS=["#0d5c3a","#b7791f","#7a4b9c","#c4441c","#1f6f8b","#8a5a2b"];
 const hue=n=>COLORS[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
-const isC=e=>(e.type=="credit"||e.type=="remboursement")&&e.nom;
+const isC=e=>(e.type=="credit"||e.type=="remboursement")&&e.nom&&!e.void;
 const same=(a,b)=>a.trim().toLowerCase()==b.trim().toLowerCase();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(E))}catch(e){toast("Sauvegarde impossible")}clearTimeout(save.t);save.t=setTimeout(pushCloudBackup,20000)}
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),2200)}
@@ -277,7 +280,7 @@ function render(){
 }
 function vClients(){
   const n=clients().filter(c=>c.solde>0).length,d0=new Date().setHours(0,0,0,0),
-    cj=E.filter(e=>e.type=="credit"&&e.date>=d0).reduce((a,e)=>a+e.montant,0),pj=E.filter(e=>e.type=="remboursement"&&e.date>=d0).reduce((a,e)=>a+e.montant,0);
+    cj=E.filter(e=>e.type=="credit"&&!e.void&&e.date>=d0).reduce((a,e)=>a+e.montant,0),pj=E.filter(e=>e.type=="remboursement"&&!e.void&&e.date>=d0).reduce((a,e)=>a+e.montant,0);
   return `<div class="day"><div class="r"><span>Crédits aujourd'hui</span><b>${fmt(cj)} F</b></div><div class="v"><span>Reçu aujourd'hui</span><b>${fmt(pj)} F</b></div></div><div class="sr"><input class="in" id="q" placeholder="Chercher un client ou un numéro" value="${esc(q)}"><button class="plus" data-a="newc" aria-label="Nouveau client"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3.500 20c.6-3.600 3.200-5.500 6.500-5.500M18 9v6M15 12h6"/></svg></button></div>
   <div class="chips2"><button class="fc ${flt=="all"?"on":""}" data-a="flt" data-v="all">Tous</button><button class="fc ${flt=="due"?"on":""}" data-a="flt" data-v="due">À relancer (${n})</button></div><div id="list"></div>`;
 }
@@ -290,20 +293,20 @@ function fillList(){
 }
 function vList(t){
   const cr=t=="credits",ty=cr?"credit":"remboursement";
-  const l=E.filter(e=>e.type==ty&&e.nom).sort((a,b)=>b.date-a.date),tot=l.reduce((s,e)=>s+e.montant,0);
+  const l=E.filter(e=>e.type==ty&&e.nom&&!e.void).sort((a,b)=>b.date-a.date),tot=l.reduce((s,e)=>s+e.montant,0);
   return `<section class="stat ${cr?"cr":"pa"}"><span class="ic"><svg viewBox="0 0 24 24">${cr?'<path d="M7 17L17 7M8 7h9v9"/>':'<path d="M17 7L7 17M16 17H7V8"/>'}</svg></span><div><span>${cr?"Total des crédits donnés":"Total des paiements reçus"}</span><b>${fmt(tot)} <small>FCFA</small></b></div><em>${l.length}<small>${cr?"crédit":"paiement"}${l.length>1?"s":""}</small></em></section>`+
   (l.length?l.map(e=>`<button class="row" data-a="client" data-v="${esc(e.nom)}"><span class="av" style="background:${hue(e.nom)}">${esc(e.nom[0].toUpperCase())}</span><span class="mid"><b>${esc(e.nom)}</b><span>${dt(e.date)}</span>${e.mode||e.detail?`<span>${esc([e.mode,e.detail].filter(Boolean).join(" · "))}</span>`:""}</span><span class="amt ${cr?"":"pos"}">${cr?"":"+"}${fmt(e.montant)} F</span></button>`).join("")
   :`<div class="empty">${ill()}<b>Rien pour le moment</b>${cr?"Aucun crédit noté.":"Aucun paiement noté."}</div>`);
 }
 function vClient(){
   const c=client(view);if(!c){view=null;return tab=="clients"?vClients():vList(tab)}
-  const h=E.filter(e=>isC(e)&&same(e.nom,c.nom)).sort((a,b)=>a.date-b.date);let r=0;
-  const rows=h.map(e=>({e,r:r+=e.type=="credit"?e.montant:-e.montant})).reverse();
-  const np=h.length-c.nc,owe=c.solde>0;
+  const h=E.filter(e=>(e.type=="credit"||e.type=="remboursement")&&e.nom&&same(e.nom,c.nom)).sort((a,b)=>a.date-b.date);let r=0;
+  const rows=h.map(e=>({e,r:e.void?r:(r+=e.type=="credit"?e.montant:-e.montant)})).reverse();
+  const np=h.filter(e=>!e.void&&e.type=="remboursement").length,owe=c.solde>0;
   return `<div class="top"><button class="bk" data-a="home">‹ Retour</button></div>
   <section class="cc ${owe?"owe":"ok"}"><h2>${esc(c.nom)}</h2><b>${fmt(c.solde)} FCFA</b><p>${owe?"reste à payer":c.solde<0?"payé en avance":"tout est réglé"}</p>${c.tel?`<a href="tel:${esc(c.tel.replace(/[^\d+]/g,""))}">Appeler ${esc(c.tel)}</a>`:""}</section><button class="btn alt" data-a="releve" data-v="${esc(c.nom)}" style="margin-top:0;margin-bottom:6px">Envoyer le relevé sur WhatsApp</button>
   <h3>Historique · ${c.nc} crédit${c.nc>1?"s":""}, ${np} paiement${np>1?"s":""}</h3>`+rows.map(({e,r})=>{const cr=e.type=="credit";
-  return `<div class="row" data-a="edit" data-v="${e.id}"><span class="mid"><b style="color:${cr?"var(--red)":"var(--ok)"}">${cr?"Crédit":"Paiement reçu"}${e.due&&cr?`<i class="late" style="background:#f4efe2;color:var(--mut)">avant le ${new Date(e.due).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}</i>`:""}</b><span>${dt(e.date)}</span>${e.mode||e.detail?`<span>${esc([e.mode,e.detail].filter(Boolean).join(" · "))}</span>`:""}</span><span class="amt ${cr?"":"pos"}">${cr?"":"−"}${fmt(e.montant)} F<small>Reste ${r<0?"−":""}${fmt(r)}</small></span><button class="x" data-a="del" data-v="${e.id}" aria-label="Supprimer">✕</button></div>`}).join("")+(rows.length?"":'<div class="empty"><b>Aucun crédit</b>Touchez « + Crédit » pour en noter un.</div>');
+  return `<div class="row" data-a="${e.void?"noop":"edit"}" data-v="${e.id}" style="${e.void?"opacity:.55;text-decoration:line-through":""}"><span class="mid"><b style="color:${cr?"var(--red)":"var(--ok)"}">${e.void?"Annulé · ":""}${cr?"Crédit":"Paiement reçu"}${e.due&&cr?`<i class="late" style="background:#f4efe2;color:var(--mut)">avant le ${new Date(e.due).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}</i>`:""}</b><span>${dt(e.date)}</span>${e.mode||e.detail?`<span>${esc([e.mode,e.detail].filter(Boolean).join(" · "))}</span>`:""}</span><span class="amt ${cr?"":"pos"}">${cr?"":"−"}${fmt(e.montant)} F${e.void?"":`<small>Reste ${r<0?"−":""}${fmt(r)}</small>`}</span><button class="x" data-a="${e.void?"del":"voidE"}" data-v="${e.id}" aria-label="${e.void?"Supprimer pour de bon":"Annuler"}">✕</button></div>`}).join("")+(rows.length?"":'<div class="empty"><b>Aucun crédit</b>Touchez « + Crédit » pour en noter un.</div>');
 }
 
 /* ---------- Fenêtres ---------- */
@@ -330,15 +333,15 @@ function vStock(){
   const l=[...S].sort((a,b)=>(b.qte<=b.min)-(a.qte<=a.min)||a.nom.localeCompare(b.nom));
   const val=S.reduce((s,p)=>s+p.prix*p.qte,0),low=S.filter(p=>p.qte<=p.min).length,ca=S.reduce((s,p)=>s+(p.achat||0)*p.qte,0);
   return `<section class="stat st"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10"/></svg></span><div><span>Valeur du stock</span><b>${fmt(val)} <small>FCFA</small></b></div><em class="${low?"low":""}">${low}<small>presque fini${low>1?"s":""}</small></em></section>${ca?`<p class="hint" style="margin:-4px 0 10px">Coût d'achat : ${fmt(ca)} F · Bénéfice possible : ${fmt(val-ca)} F</p>`:""}`+
-  (l.length?l.map(p=>{const lo=p.qte<=p.min;return `<div class="row" data-a="editp" data-v="${p.id}"><span class="mid"><b>${esc(p.nom)}</b><span class="${lo?"low":""}">${lo?"Presque fini · ":""}${p.cat?esc(p.cat)+" · ":""}${fmt(p.prix)} F${p.achat?" (achat "+fmt(p.achat)+" F)":""}</span></span><span class="qty"><button data-a="qm" data-v="${p.id}" aria-label="Moins">−</button><b class="${lo?"low":""}">${p.qte}</b><button data-a="qp" data-v="${p.id}" aria-label="Plus">+</button></span></div>`}).join("")
+  (l.length?l.map(p=>{const lo=p.qte<=p.min;return `<div class="row" data-a="editp" data-v="${p.id}"><span class="mid"><b>${esc(p.nom)}</b><span class="${lo?"low":""}">${lo?"Presque fini · ":""}${p.cat?esc(p.cat)+" · ":""}${fmt(p.prix)} F${p.achat?" (achat "+fmt(p.achat)+" F)":""}${p.exp?` · <i style="font-style:normal" class="${p.exp<Date.now()+2592e6?"low":""}">${p.exp<Date.now()?"PÉRIMÉ":"périme le "+new Date(p.exp).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}</i>`:""}</span></span><span class="qty"><button data-a="qm" data-v="${p.id}" aria-label="Moins">−</button><b class="${lo?"low":""}">${p.qte}</b><button data-a="qp" data-v="${p.id}" aria-label="Plus">+</button></span></div>`}).join("")
   :`<div class="empty">${ill("s")}<b>Aucun produit</b>Touchez « + Nouveau produit » pour commencer.</div>`);
 }
 function openProduct(id){const p=S.find(x=>x.id==id);cur={pid:p?p.id:""};
-  sheet(`<h2>${p?"Modifier le produit":"Nouveau produit"}</h2><label>Nom du produit</label><input class="in" id="pn" value="${esc(p?p.nom:"")}" placeholder="Ex : Sucre 1 kg" autocomplete="off"><label>Catégorie (facultatif)</label><input class="in" id="pc" list="cats" value="${esc(p&&p.cat||"")}" placeholder="Ex : Épicerie, Boissons"><datalist id="cats">${[...new Set(S.map(x=>x.cat).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("")}</datalist><label>Prix de vente (FCFA)</label><input class="in" id="pp" inputmode="numeric" value="${p?p.prix:""}" placeholder="0"><label>Prix d'achat (FCFA)</label><input class="in" id="pa" inputmode="numeric" value="${p&&p.achat?p.achat:""}" placeholder="0"><label>Quantité en stock</label><input class="in" id="pq" inputmode="numeric" value="${p?p.qte:""}" placeholder="0"><label>Prévenir quand il en reste</label><input class="in" id="pm" inputmode="numeric" enterkeyhint="done" value="${p?p.min:3}">${p?`<label>Arrivage : quantité à ajouter</label><input class="in" id="pk" inputmode="numeric" placeholder="0"><button class="btn alt" data-a="delp" data-v="${p.id}">Supprimer ce produit</button>`:""}<button class="btn" data-a="savep">Enregistrer</button>`);
+  sheet(`<h2>${p?"Modifier le produit":"Nouveau produit"}</h2><label>Nom du produit</label><input class="in" id="pn" value="${esc(p?p.nom:"")}" placeholder="Ex : Sucre 1 kg" autocomplete="off"><label>Catégorie (facultatif)</label><input class="in" id="pc" list="cats" value="${esc(p&&p.cat||"")}" placeholder="Ex : Épicerie, Boissons"><datalist id="cats">${[...new Set(S.map(x=>x.cat).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("")}</datalist><label>Date de péremption (facultatif)</label><input class="in" id="px" type="date" value="${p&&p.exp?new Date(p.exp).toISOString().slice(0,10):""}"><label>Prix de vente (FCFA)</label><input class="in" id="pp" inputmode="numeric" value="${p?p.prix:""}" placeholder="0"><label>Prix d'achat (FCFA)</label><input class="in" id="pa" inputmode="numeric" value="${p&&p.achat?p.achat:""}" placeholder="0"><label>Quantité en stock</label><input class="in" id="pq" inputmode="numeric" value="${p?p.qte:""}" placeholder="0"><label>Prévenir quand il en reste</label><input class="in" id="pm" inputmode="numeric" enterkeyhint="done" value="${p?p.min:3}">${p?`<label>Arrivage : quantité à ajouter</label><input class="in" id="pk" inputmode="numeric" placeholder="0"><button class="btn alt" data-a="delp" data-v="${p.id}">Supprimer ce produit</button>`:""}<button class="btn" data-a="savep">Enregistrer</button>`);
   if(!p)setTimeout(()=>$("#pn").focus(),250)}
 function openSettings(){const l=lic(),hasPin=!!localStorage.getItem("borbook-pin");
   const info=l.essai?`Essai gratuit : encore ${Math.max(0,Math.ceil((l.fin-Date.now())/864e5))} jour(s)`:`Abonnement actif jusqu'au ${new Date(l.fin-1).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}`;
-  sheet(`<h2>Réglages</h2><label>Nom de la boutique</label><input class="in" id="sn" value="${esc(shop)}" maxlength="30"><label>Plafond de crédit par client (FCFA, 0 = aucun)</label><input class="in" id="pl" inputmode="numeric" value="${plafond()||""}" placeholder="Ex : 20000"><button class="btn" data-a="shopname">Enregistrer</button>
+  sheet(`<h2>Réglages</h2>${recap()}<label>Nom de la boutique</label><input class="in" id="sn" value="${esc(shop)}" maxlength="30"><label>Plafond de crédit par client (FCFA, 0 = aucun)</label><input class="in" id="pl" inputmode="numeric" value="${plafond()||""}" placeholder="Ex : 20000"><label>Ton des relances WhatsApp</label><select class="in" id="tn">${[["amical","Amical"],["direct","Direct"],["ferme","Ferme"]].map(([k,t])=>`<option value="${k}" ${(localStorage.getItem("borbook-ton")||"amical")==k?"selected":""}>${t}</option>`).join("")}</select><label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="ft" ${localStorage.getItem("borbook-footer")=="0"?"":"checked"}> Ajouter « tenu avec BorBook » aux messages</label><button class="btn" data-a="shopname">Enregistrer</button>
   <h3>Abonnement</h3><p class="hint" style="text-align:left;margin:0 0 8px"><b>${info}</b><br>Votre numéro : <b>${myId()}</b></p><input class="in" inputmode="numeric" maxlength="7" placeholder="Code (6 chiffres)"><button class="btn alt" data-a="useCode" style="margin-top:8px">Ajouter le code</button>
   ${PIN_ON?`<h3>Sécurité</h3><button class="btn alt" data-a="setPin" style="margin-top:0">${hasPin?"Changer le code PIN":"Activer un code PIN"}</button>${hasPin?`<button class="btn alt" data-a="delPin">Supprimer le code PIN</button>`:""}`:""}
   <h3>Sauvegarde</h3><p class="hint" style="text-align:left;margin:0 0 8px">Notez ces deux infos : numéro <b>${myId()}</b> · clé <b>${myKey()}</b></p><input class="in" id="rid" inputmode="numeric" placeholder="Restaurer : numéro boutique"><input class="in" id="rk" placeholder="Restaurer : clé secrète" style="margin-top:8px"><button class="btn alt" data-a="cloud" style="margin-top:8px;margin-bottom:10px">Retrouver depuis le cloud</button><div class="btns"><button class="btn alt" data-a="export" style="margin-top:0">Sauvegarder</button><button class="btn alt" data-a="import" style="margin-top:0">Retrouver</button></div>
@@ -359,7 +362,7 @@ const A={
   qm:v=>{const p=S.find(x=>x.id==v);if(p){p.qte=Math.max(0,p.qte-1);saveS();render()}},
   qp:v=>{const p=S.find(x=>x.id==v);if(p){p.qte++;saveS();render()}},
   savep:()=>{const nom=$("#pn").value.trim(),n=x=>Number($(x).value.replace(/\D/g,""))||0;if(!nom)return toast("Entrez le nom du produit");
-    const d={nom,prix:n("#pp"),achat:n("#pa"),qte:n("#pq")+(cur.pid?n("#pk"):0),min:n("#pm"),cat:$("#pc").value.trim()};
+    const d={nom,prix:n("#pp"),achat:n("#pa"),qte:n("#pq")+(cur.pid?n("#pk"):0),min:n("#pm"),cat:$("#pc").value.trim(),exp:$("#px").value?new Date($("#px").value).getTime():0};
     if(cur.pid)Object.assign(S.find(x=>x.id==cur.pid),d);else S.push({id:"p"+Date.now()+Math.random().toString(36).slice(2,5),...d});
     saveS();render();close();toast("Enregistré ✔")},
   delp:(v,t)=>{if(t.dataset.s!="1"){t.dataset.s="1";t.textContent="Sûr ?";setTimeout(()=>{t.dataset.s="";t.textContent="Supprimer ce produit"},3000);return}
@@ -396,14 +399,18 @@ const A={
     else E.push({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),...rec,date:Date.now()});
     save();if(cur.back){const found=client(nom);view=found?found.nom:nom}render();close();toast("Enregistré ✔");
   },
+  noop:()=>{},
+  voidE:(v,t)=>{if(t.dataset.s!="1"){t.dataset.s="1";t.textContent="Annuler ?";t.classList.add("sure");setTimeout(()=>{t.dataset.s="";t.textContent="✕";t.classList.remove("sure")},3000);return}
+    const e=E.find(x=>x.id==v);if(e){e.void=Date.now();save();render();toast("Annulé : la ligne reste visible")}},
   del:(v,t)=>{
     if(t.dataset.s!="1"){t.dataset.s="1";t.textContent="Sûr ?";t.classList.add("sure");setTimeout(()=>{t.dataset.s="";t.textContent="✕";t.classList.remove("sure")},3000);return}
     E=E.filter(e=>e.id!=v);save();render();toast("Supprimé")},
   wa:v=>{const c=client(v);if(!c||c.solde<=0)return toast("Rien à relancer");let n=normTel(c.tel);if(n.length==9)n="221"+n;
     if(n.length<8)return toast("Ajoutez le numéro WhatsApp du client");
-    const m=`Bonjour ${c.nom}, ici ${shop}. Petit rappel : il vous reste ${fmt(c.solde)} FCFA à régler. Merci et bonne journée !`;
+    const T={amical:`Petit rappel amical : il vous reste ${fmt(c.solde)} FCFA à régler quand vous pouvez. Merci et bonne journée !`,direct:`Il vous reste ${fmt(c.solde)} FCFA à régler. Pouvez-vous passer cette semaine ? Merci.`,ferme:`Nous vous rappelons que ${fmt(c.solde)} FCFA sont dus depuis plusieurs jours. Merci de régler dès que possible ou de nous contacter aujourd'hui.`};
+    const m=`Bonjour ${c.nom}, ici ${shop}. `+T[localStorage.getItem("borbook-ton")||"amical"]+foot();
     window.open("https://wa.me/"+n+"?text="+encodeURIComponent(m),"_blank","noopener,noreferrer")},
-  shopname:()=>{shop=$("#sn").value.trim()||"Ma boutique";try{localStorage.setItem("borbook-plafond",String(Number($("#pl").value.replace(/\D/g,""))||0))}catch(e){}try{localStorage.setItem(SK,shop)}catch(e){}render();close();toast("Enregistré ✔")},
+  shopname:()=>{shop=$("#sn").value.trim()||"Ma boutique";try{localStorage.setItem("borbook-plafond",String(Number($("#pl").value.replace(/\D/g,""))||0));localStorage.setItem("borbook-ton",$("#tn").value);localStorage.setItem("borbook-footer",$("#ft").checked?"1":"0")}catch(e){}try{localStorage.setItem(SK,shop)}catch(e){}render();close();toast("Enregistré ✔")},
   export:async()=>{await pushCloudBackup();shareFile(JSON.stringify({v:2,e:E,s:S}),"borbook-sauvegarde-"+new Date().toISOString().slice(0,10)+".json")},
   csv:()=>{const rows=[["Date","Heure","Client","Type","Montant (FCFA)","Précision","Payé en"]];
     E.filter(isC).sort((a,b)=>a.date-b.date).forEach(e=>{const d=new Date(e.date);rows.push([d.toLocaleDateString("fr-FR"),d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}),e.nom,e.type=="credit"?"Crédit":"Paiement",e.montant,e.detail||"",e.mode||""])});
@@ -419,7 +426,7 @@ const A={
   releve:v=>{const c=client(v);if(!c)return;
     const h=E.filter(e=>isC(e)&&same(e.nom,c.nom)).sort((a,b)=>a.date-b.date).slice(-15);
     const L=h.map(e=>{const d=new Date(e.date).toLocaleDateString("fr-FR",{day:"numeric",month:"short"}),cr=e.type=="credit";return d+" : "+(cr?"Crédit +":"Paiement −")+fmt(e.montant)+" F"+(e.detail?" ("+e.detail+")":"")});
-    const m=`Bonjour ${c.nom}, voici votre relevé chez ${shop} :\n${L.join("\n")}\n\n`+(c.solde>0?`Reste à payer : ${fmt(c.solde)} FCFA.`:"Tout est réglé. Merci !");
+    const m=`Bonjour ${c.nom}, voici votre relevé chez ${shop} :\n${L.join("\n")}\n\n`+(c.solde>0?`Reste à payer : ${fmt(c.solde)} FCFA.`:"Tout est réglé. Merci !")+foot();
     let n=normTel(c.tel);if(n.length==9)n="221"+n;
     window.open("https://wa.me/"+(n.length>=11?n:"")+"?text="+encodeURIComponent(m),"_blank","noopener,noreferrer")},
   import:()=>$("#file").click()
