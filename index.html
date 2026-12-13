@@ -10,13 +10,14 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--g:#0d5c3a;--g2:#093f28;--gold:#f0b53a;--bg:#f8f4ea;--ink:#1c2b24;--mut:#6f7d75;--red:#c4441c;--line:#e9e2d0;--ok:#1d8a52}
+:root{--g:#0d5c3a;--g2:#093f28;--gold:#f0b53a;--bg:#f8f4ea;--ink:#1c2b24;--mut:#5b6a62;--red:#c4441c;--line:#e9e2d0;--ok:#1d8a52}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font:16px/1.4 system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+html{-webkit-text-size-adjust:100%}
+body{-webkit-font-smoothing:antialiased;font:16px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;background:var(--bg);color:var(--ink);padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .wrap{max-width:480px;margin:0 auto;padding:0 18px}
 header{display:flex;justify-content:space-between;align-items:center;padding:calc(18px + env(safe-area-inset-top)) 0 14px}
-header small{display:block;color:var(--mut);font-size:13px}
+header small{display:block;color:var(--mut);font-size:14px}
 header h1{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:2px 0}
 .gear{width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid var(--line);font-size:22px;line-height:1;color:var(--mut)}
 .top{padding:calc(14px + env(safe-area-inset-top)) 0 12px}
@@ -66,7 +67,7 @@ body.fb{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 .row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:10px}
 .av{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:18px}
 .mid{flex:1;min-width:0}.mid b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mid span{display:block;font-size:13px;color:var(--mut)}
+.mid span{display:block;font-size:14px;color:var(--mut)}button:active{transform:scale(.97)}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}body.sub #inst{display:none!important}
 .amt{font-weight:800;font-size:17px;color:var(--red);white-space:nowrap;text-align:right}
 .amt.pos{color:var(--ok)}.amt.ok{color:var(--mut);font-weight:600;font-size:14px}
 .amt small{display:block;font-size:12px;font-weight:500;color:var(--mut)}
@@ -248,7 +249,8 @@ let flt="all",shop=localStorage.getItem(SK)||"Ma boutique",tab="clients",view=nu
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g,"\u00a0");
-const dt=ts=>{const d=new Date(ts);return d.toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"})+" à "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})};
+const dt=ts=>{const d=new Date(ts),y=d.getFullYear()!=new Date().getFullYear();return d.toLocaleDateString("fr-FR",y?{day:"numeric",month:"short",year:"numeric"}:{day:"numeric",month:"short"})+" à "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})};
+const ago=ts=>{const n=Math.floor((new Date().setHours(0,0,0,0)-new Date(ts).setHours(0,0,0,0))/864e5);return n<=0?"aujourd'hui":n==1?"hier":n<=30?"il y a "+n+" jours":new Date(ts).toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"})};
 const COLORS=["#0d5c3a","#b7791f","#7a4b9c","#c4441c","#1f6f8b","#8a5a2b"];
 const hue=n=>COLORS[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
 const isC=e=>(e.type=="credit"||e.type=="remboursement")&&e.nom&&!e.void;
@@ -265,12 +267,12 @@ const telFmt=n=>n.length==9?n.replace(/(\d{2})(\d{3})(\d{2})(\d{2})/,"$1 $2 $3 $
 function render(){
   $("#shop").textContent=shop;
   $("#tot").textContent=fmt(clients().filter(c=>c.solde>0).reduce((s,c)=>s+c.solde,0))+" FCFA";
-  $("#app").innerHTML=view?vClient():tab=="clients"?vClients():tab=="stock"?vStock():vList(tab);
+  document.body.classList.toggle("sub",!!view);$("#app").innerHTML=view?vClient():tab=="clients"?vClients():tab=="stock"?vStock():vList(tab);
   const c=view?client(view):null;
   $("#hd").style.display=view?"none":"flex";
   document.querySelector("nav").style.display=view?"none":"";
   $("#bar").style.display=c?"block":"none";
-  $("#bar").innerHTML=c?`<div><button class="ab" style="background:var(--red)" data-a="form" data-v="credit" data-n="${esc(c.nom)}" data-b="1">+ Crédit</button><button class="ab" style="background:var(--g)" data-a="form" data-v="remboursement" data-n="${esc(c.nom)}" data-b="1">Encaisser</button><button class="ab" style="background:#1fa855" data-a="wa" data-v="${esc(c.nom)}">WhatsApp</button></div>`:"";
+  $("#bar").innerHTML=c?`<div><button class="ab" style="background:var(--red)" data-a="form" data-v="credit" data-n="${esc(c.nom)}" data-b="1">+ Crédit</button><button class="ab" style="background:var(--g)" data-a="form" data-v="remboursement" data-n="${esc(c.nom)}" data-b="1">+ Paiement</button><button class="ab" style="background:#1fa855" data-a="wa" data-v="${esc(c.nom)}">Relancer</button></div>`:"";
   const fb=!view&&tab!="clients";
   $("#fb").style.display=fb?"block":"none";
   $("#fb").innerHTML=fb?(tab=="stock"?`<button data-a="newp">+ Nouveau produit</button>`:`<button data-a="form" data-v="${tab=="credits"?"credit":"remboursement"}">+ ${tab=="credits"?"Nouveau crédit":"Paiement reçu"}</button>`):"";
@@ -288,7 +290,7 @@ function fillList(){
   const all=clients().sort((a,b)=>(b.solde>0)-(a.solde>0)||b.solde-a.solde||b.last-a.last);
   const term=q.trim().toLowerCase();
   const l=all.filter(c=>(c.nom.toLowerCase().includes(term)||(c.tel||"").toLowerCase().includes(term))&&(flt!="due"||c.solde>0));
-  $("#list").innerHTML=l.length?l.map(c=>`<div class="row" data-a="client" data-v="${esc(c.nom)}"><span class="av" style="background:${hue(c.nom)}">${esc(c.nom[0].toUpperCase())}</span><span class="mid"><b>${esc(c.nom)}${c.late?'<i class="late">En retard</i>':""}</b>${c.tel?`<span>${esc(telFmt(normTel(c.tel)))}</span>`:""}<span>${c.nc?`${c.nc} crédit${c.nc>1?"s":""} · dernier : ${dt(c.last)}`:"Aucun crédit · ajouté "+dt(c.last)}</span></span>${c.solde==0?`<span class="amt ok">${c.nc?"Réglé":"Nouveau"}</span>`:`<span class="amt ${c.solde<0?"pos":""}">${fmt(c.solde)} F<small>${c.solde<0?"d'avance":"à payer"}</small></span>`}${c.solde>0?`<button class="wab" data-a="wa" data-v="${esc(c.nom)}" aria-label="Relancer sur WhatsApp"><svg viewBox="0 0 24 24"><path d="M21 12a8.500 8.500 0 0 1-12.600 7.400L3 21l1.600-5.200A8.500 8.500 0 1 1 21 12z"/></svg></button>`:""}</div>`).join("")
+  $("#list").innerHTML=l.length?l.map(c=>`<div class="row" data-a="client" data-v="${esc(c.nom)}"><span class="av" style="background:${hue(c.nom)}">${esc(c.nom[0].toUpperCase())}</span><span class="mid"><b>${esc(c.nom)}${c.late?'<i class="late">En retard</i>':""}</b>${c.tel?`<span>${esc(telFmt(normTel(c.tel)))}</span>`:""}<span>${c.nc?`${c.nc} crédit${c.nc>1?"s":""} · dernier : ${ago(c.last)}`:"Aucun crédit · ajouté "+dt(c.last)}</span></span>${c.solde==0?`<span class="amt ok">${c.nc?"Réglé":"Nouveau"}</span>`:`<span class="amt ${c.solde<0?"pos":""}">${fmt(c.solde)} F<small>${c.solde<0?"d'avance":"à payer"}</small></span>`}${c.solde>0?`<button class="wab" data-a="wa" data-v="${esc(c.nom)}" aria-label="Relancer sur WhatsApp"><svg viewBox="0 0 24 24"><path d="M21 12a8.500 8.500 0 0 1-12.600 7.400L3 21l1.600-5.200A8.500 8.500 0 1 1 21 12z"/></svg></button>`:""}</div>`).join("")
   :`<div class="empty">${ill()}<b>${flt=="due"&&all.length?"Personne à relancer":all.length?"Aucun résultat":"Aucun client pour le moment"}</b>${all.length?"":"Touchez le bouton doré pour ajouter un client."}</div>`;
 }
 function vList(t){
@@ -304,9 +306,9 @@ function vClient(){
   const rows=h.map(e=>({e,r:e.void?r:(r+=e.type=="credit"?e.montant:-e.montant)})).reverse();
   const np=h.filter(e=>!e.void&&e.type=="remboursement").length,owe=c.solde>0;
   return `<div class="top"><button class="bk" data-a="home">‹ Retour</button></div>
-  <section class="cc ${owe?"owe":"ok"}"><h2>${esc(c.nom)}</h2><b>${fmt(c.solde)} FCFA</b><p>${owe?"reste à payer":c.solde<0?"payé en avance":"tout est réglé"}</p>${c.tel?`<a href="tel:${esc(c.tel.replace(/[^\d+]/g,""))}">Appeler ${esc(c.tel)}</a>`:""}</section><button class="btn alt" data-a="releve" data-v="${esc(c.nom)}" style="margin-top:0;margin-bottom:6px">Envoyer le relevé sur WhatsApp</button>
+  <section class="cc ${owe?"owe":"ok"}"><h2>${esc(c.nom)}</h2><b>${fmt(c.solde)} FCFA</b><p>${owe?"reste à payer":c.solde<0?"payé en avance":"tout est réglé"}</p>${c.tel?`<a href="tel:${esc(c.tel.replace(/[^\d+]/g,""))}">Appeler ${esc(telFmt(normTel(c.tel)))}</a>`:""}</section><button class="btn alt" data-a="releve" data-v="${esc(c.nom)}" style="margin-top:0;margin-bottom:6px">Envoyer le relevé sur WhatsApp</button>
   <h3>Historique · ${c.nc} crédit${c.nc>1?"s":""}, ${np} paiement${np>1?"s":""}</h3>`+rows.map(({e,r})=>{const cr=e.type=="credit";
-  return `<div class="row" data-a="${e.void?"noop":"edit"}" data-v="${e.id}" style="${e.void?"opacity:.55;text-decoration:line-through":""}"><span class="mid"><b style="color:${cr?"var(--red)":"var(--ok)"}">${e.void?"Annulé · ":""}${cr?"Crédit":"Paiement reçu"}${e.due&&cr?`<i class="late" style="background:#f4efe2;color:var(--mut)">avant le ${new Date(e.due).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}</i>`:""}</b><span>${dt(e.date)}</span>${e.mode||e.detail?`<span>${esc([e.mode,e.detail].filter(Boolean).join(" · "))}</span>`:""}</span><span class="amt ${cr?"":"pos"}">${cr?"":"−"}${fmt(e.montant)} F${e.void?"":`<small>Reste ${r<0?"−":""}${fmt(r)}</small>`}</span><button class="x" data-a="${e.void?"del":"voidE"}" data-v="${e.id}" aria-label="${e.void?"Supprimer pour de bon":"Annuler"}">✕</button></div>`}).join("")+(rows.length?"":'<div class="empty"><b>Aucun crédit</b>Touchez « + Crédit » pour en noter un.</div>');
+  return `<div class="row" data-a="${e.void?"noop":"edit"}" data-v="${e.id}" style="${e.void?"opacity:.55;text-decoration:line-through":""}"><span class="mid"><b style="color:${cr?"var(--red)":"var(--ok)"}">${e.void?"Annulé · ":""}${cr?"Crédit":"Paiement reçu"}${e.due&&cr?`<i class="late" style="${e.due<Date.now()&&c.solde>0?"":"background:#f4efe2;color:var(--mut)"}">${e.due<Date.now()&&c.solde>0?"dû depuis le ":"avant le "}${new Date(e.due).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}</i>`:""}</b><span>${dt(e.date)}</span>${e.mode||e.detail?`<span>${esc([e.mode,e.detail].filter(Boolean).join(" · "))}</span>`:""}</span><span class="amt ${cr?"":"pos"}">${cr?"":"−"}${fmt(e.montant)} F${e.void?"":`<small>Reste ${r<0?"−":""}${fmt(r)}</small>`}</span><button class="x" data-a="${e.void?"del":"voidE"}" data-v="${e.id}" aria-label="${e.void?"Supprimer pour de bon":"Annuler"}">✕</button></div>`}).join("")+(rows.length?"":'<div class="empty"><b>Aucun crédit</b>Touchez « + Crédit » pour en noter un.</div>');
 }
 
 /* ---------- Fenêtres ---------- */
@@ -388,7 +390,7 @@ const A={
   mode:(v,t)=>{cur.mode=v;t.parentNode.querySelectorAll(".chip").forEach(b=>b.classList.toggle("on",b==t))},
   save:()=>{
     const type=cur.type,montant=Number($("#m").value.replace(/\D/g,"")),nom=$("#n").value.trim();
-    if(!(montant>0))return toast("Entrez un montant");
+    if(!(montant>0))return toast("Écrivez le montant");
     if(!nom)return toast("Entrez le nom du client");
     const tl=$("#t")?normTel($("#t").value):"";if(tl&&!telOk(tl))return toast("Numéro invalide : 9 chiffres (77, 78, 76, 70 ou 75)");
     if(type=="credit"&&!cur.eid&&plafond()&&!cur.ok){const sd=(client(nom)||{solde:0}).solde;if(sd+montant>plafond()){cur.ok=1;return toast("Plafond de "+fmt(plafond())+" F dépassé. Touchez Enregistrer pour confirmer")}}
@@ -405,7 +407,7 @@ const A={
   del:(v,t)=>{
     if(t.dataset.s!="1"){t.dataset.s="1";t.textContent="Sûr ?";t.classList.add("sure");setTimeout(()=>{t.dataset.s="";t.textContent="✕";t.classList.remove("sure")},3000);return}
     E=E.filter(e=>e.id!=v);save();render();toast("Supprimé")},
-  wa:v=>{const c=client(v);if(!c||c.solde<=0)return toast("Rien à relancer");let n=normTel(c.tel);if(n.length==9)n="221"+n;
+  wa:v=>{const c=client(v);if(!c||c.solde<=0)return toast("Ce client ne doit rien");let n=normTel(c.tel);if(n.length==9)n="221"+n;
     if(n.length<8)return toast("Ajoutez le numéro WhatsApp du client");
     const T={amical:`Petit rappel amical : il vous reste ${fmt(c.solde)} FCFA à régler quand vous pouvez. Merci et bonne journée !`,direct:`Il vous reste ${fmt(c.solde)} FCFA à régler. Pouvez-vous passer cette semaine ? Merci.`,ferme:`Nous vous rappelons que ${fmt(c.solde)} FCFA sont dus depuis plusieurs jours. Merci de régler dès que possible ou de nous contacter aujourd'hui.`};
     const m=`Bonjour ${c.nom}, ici ${shop}. `+T[localStorage.getItem("borbook-ton")||"amical"]+foot();
